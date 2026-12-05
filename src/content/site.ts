@@ -99,11 +99,20 @@ export interface NavItem {
 }
 
 export interface Image {
-  /** Path under src/assets/, e.g. `/projects/vespr/gallery-01.jpg`. */
+  /**
+   * Path under src/assets/ (Astro makes the responsive WebP variants), e.g.
+   * `/projects/panoptes/gallery-01.jpg`. Or, when `width`/`height` are given,
+   * a ready-made WebP under public/, e.g. `/projects/vespr/claw.webp`.
+   */
   src: string;
   alt: string;
   /** Optional short caption shown under the image in the gallery. */
   caption?: string;
+  /** public/ images only: intrinsic size, so the box keeps its aspect ratio (never cropped). */
+  width?: number;
+  height?: number;
+  /** public/ images only: an 800px-wide copy for srcset. */
+  srcSmall?: string;
 }
 
 export interface Video {
@@ -371,12 +380,45 @@ export const site: Site = {
         cover: '/projects/vespr/cover.jpg',
         gallery: [
           {
-            src: '/projects/vespr/gallery-01.png',
-            alt: 'Allan deviation of the RealSense D435i gyroscope (x, y, z) from the 8-hour overnight run, measured curves with the fitted noise model',
+            src: '/projects/vespr/claw.webp',
+            srcSmall: '/projects/vespr/claw-800.webp',
+            width: 1600,
+            height: 1200,
+            alt: 'Close-up of the VESPR claw: two toothed, curved yellow jaws above a spur gear train on the drone',
+            // VERIFY: "contact switches on each jaw" is from the brief only (not in the repo or resume)
+            caption: 'Gear-driven claw: motor → spur gear train → toothed jaws, with contact switches on each jaw',
           },
           {
-            src: '/projects/vespr/gallery-02.png',
-            alt: 'Allan deviation of the RealSense D435i accelerometer (x, y, z) from the 8-hour overnight run, measured curves with the fitted noise model',
+            src: '/projects/vespr/gimbal.webp',
+            srcSmall: '/projects/vespr/gimbal-800.webp',
+            width: 1200,
+            height: 1600,
+            alt: 'VESPR mounted level in its yellow 3D-printed test gimbal on a rotating base',
+            caption: 'Tethered test gimbal for safe attitude tuning before free flight',
+          },
+          {
+            src: '/projects/vespr/gimbal-tilt.webp',
+            srcSmall: '/projects/vespr/gimbal-tilt-800.webp',
+            width: 1200,
+            height: 1600,
+            alt: 'VESPR in the test gimbal, tilted off-level to show the gimbal articulating',
+            caption: 'Gimbal articulated to check control response off-level',
+          },
+          {
+            src: '/projects/vespr/front.webp',
+            srcSmall: '/projects/vespr/front-800.webp',
+            width: 1400,
+            height: 1400,
+            alt: 'VESPR flight platform from the front, standing on its landing legs on a workbench',
+            caption: 'Flight platform, front view',
+          },
+          {
+            src: '/projects/vespr/underside.webp',
+            srcSmall: '/projects/vespr/underside-800.webp',
+            width: 1600,
+            height: 1200,
+            alt: 'Low-angle view of VESPR showing the compute, power and battery stack under the frame',
+            caption: 'Compute, power and battery stack',
           },
         ],
         videos: [

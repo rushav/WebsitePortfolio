@@ -44,7 +44,12 @@ const blocks = [
 const videos = project.media.videos ?? [];
 /* Columns sized by aspect ratio so side-by-side videos share one height and neither is cropped. */
 const videoCols = videos.map((v) => `${(v.width / v.height).toFixed(4)}fr`).join(' ');
-const gallery = project.media.gallery.map((g) => ({ ...g, image: asset(g.src) }));
+/* src/assets images go through <Image>; public/ WebPs (width/height given) are used as-is. */
+const gallery = project.media.gallery.map((g) => ({
+  ...g,
+  image: g.width && g.height ? null : asset(g.src),
+}));
+const gallerySizes = '(min-width: 901px) calc(36vw - 48px), (min-width: 641px) calc(50vw - 48px), calc(100vw - 64px)';
 
 const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'play', external: 'external' } as const;
 ---
@@ -168,18 +173,33 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
               {gallery.map((g) => (
                 <li>
                   <figure class="project__figure">
-                    <Image
-                      class="project__shot"
-                      src={g.image}
-                      alt={g.alt}
-                      widths={[480, 800, 1200]}
-                      sizes="(min-width: 901px) calc(36vw - 48px), (min-width: 641px) calc(50vw - 48px), calc(100vw - 64px)"
-                      format="webp"
-                      quality={82}
-                      loading="lazy"
-                      decoding="async"
-                      style={`aspect-ratio:${g.image.width} / ${g.image.height}`}
-                    />
+                    {g.image ? (
+                      <Image
+                        class="project__shot"
+                        src={g.image}
+                        alt={g.alt}
+                        widths={[480, 800, 1200]}
+                        sizes={gallerySizes}
+                        format="webp"
+                        quality={82}
+                        loading="lazy"
+                        decoding="async"
+                        style={`aspect-ratio:${g.image.width} / ${g.image.height}`}
+                      />
+                    ) : (
+                      <img
+                        class="project__shot"
+                        src={url(g.src)}
+                        srcset={g.srcSmall ? `${url(g.srcSmall)} 800w, ${url(g.src)} ${g.width}w` : undefined}
+                        sizes={g.srcSmall ? gallerySizes : undefined}
+                        width={g.width}
+                        height={g.height}
+                        alt={g.alt}
+                        loading="lazy"
+                        decoding="async"
+                        style={`aspect-ratio:${g.width} / ${g.height}`}
+                      />
+                    )}
                     {g.caption && <figcaption class="project__caption">{g.caption}</figcaption>}
                   </figure>
                 </li>
