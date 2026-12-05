@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../content/site';
-import Media from '../components/Media.astro';
+import AboutPhotos from '../components/AboutPhotos.astro';
 import CtaBand from '../components/CtaBand.astro';
 ---
 
@@ -10,7 +10,7 @@ import CtaBand from '../components/CtaBand.astro';
     <h2 id="about-title" class="sr-only">About</h2>
 
     {/* The only page where the photo appears. */}
-    <Media label={site.about.photo} ratio="4x3" class="about__photo" />
+    <AboutPhotos />
 
     {
       site.about.paragraphs.length > 0 && (

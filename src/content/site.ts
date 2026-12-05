@@ -9,8 +9,7 @@
 // Dates are written `MMM YYYY`. Anything NOT in brackets (e.g. link
 // `kind`, `featured: true`) is configuration, not content.
 //
-// Status: everything is filled except the About photo and avatar media slots.
-// media slots.
+// Status: everything is filled.
 //
 // To add a project, copy one of the objects in `projects` below, change its
 // `slug`, and fill it in. Drop its cover at `src/assets/projects/<slug>/cover.jpg`
@@ -103,6 +102,25 @@ export interface Image {
   /** Path under src/assets/, e.g. `/projects/vespr/gallery-01.jpg`. */
   src: string;
   alt: string;
+  /** Optional short caption shown under the image in the gallery. */
+  caption?: string;
+}
+
+export interface Video {
+  /** Path under public/, e.g. `/projects/vespr/free-flight-1.mp4`. */
+  src: string;
+  /** Poster image path under public/. */
+  poster: string;
+  caption: string;
+  /** Intrinsic size after rotation; sets the box's aspect ratio so nothing is cropped. */
+  width: number;
+  height: number;
+}
+
+export interface AboutImage {
+  /** Path under public/. */
+  src: string;
+  alt: string;
 }
 
 export interface Stat {
@@ -140,8 +158,10 @@ export interface Project {
     hero: string;
     /** Cover image path under src/assets/, e.g. `/projects/vespr/cover.jpg`. Omit to show a placeholder. */
     cover?: string;
-    /** Detail images for the project page gallery (first four are shown). */
+    /** Detail images for the project page gallery, shown at their own aspect ratio (never cropped). */
     gallery: Image[];
+    /** Optional videos, shown above the gallery. */
+    videos?: Video[];
   };
   /** 4-up meta row. */
   role: string;
@@ -151,6 +171,8 @@ export interface Project {
   /** Long-form labeled blocks. */
   problem: string;
   approach: string;
+  /** Optional "Testing" block shown after Approach. */
+  testing?: string;
   contribution: string;
   results: string[];
   /** Optional 2x2 stat tiles in the sidebar. Omit or leave empty to hide. */
@@ -241,7 +263,11 @@ export interface Site {
     button: Link;
   };
   about: {
-    photo: string;
+    /** Main 4:5 portrait: `src` is the 1200px file, `srcSmall` the 800px one for srcset. */
+    photo: AboutImage & { srcSmall: string };
+    /** Smaller 3:4 candid that overlaps the portrait's bottom-right corner. */
+    inset: AboutImage & { label: string };
+    /** Square face crop for the sidebar on /about (path under public/). */
     avatar: string;
     paragraphs: AboutParagraph[];
   };
@@ -289,8 +315,17 @@ export const site: Site = {
     button: { kind: 'external', label: 'Get in touch', href: 'mailto:rushavsd@gmail.com' },
   },
   about: {
-    photo: '[[PHOTO 4:3]]',
-    avatar: '[[AVATAR 1:1]]',
+    photo: {
+      src: '/about/portrait-1200.webp',
+      srcSmall: '/about/portrait-800.webp',
+      alt: 'Portrait of Rushav Dash',
+    },
+    inset: {
+      src: '/about/lab.webp',
+      alt: 'Rushav wiring the VESPR perching drone in the GIX flight cage',
+      label: 'In the lab · Wiring VESPR',
+    },
+    avatar: '/about/avatar.webp',
     paragraphs: [
       {
         lead: "I'm a robotics engineer with a mechanical engineering foundation, finishing my master's in robotics at the University of Washington's Global Innovation Exchange.",
@@ -298,7 +333,7 @@ export const site: Site = {
       },
       {
         lead: "I'm drawn to robots that borrow from biology.",
-        body: 'My capstone, VESPR, is a drone with a bird-inspired perching leg that can land on a branch and hold on for hours without power, and the open-source motion-capture rig I built to test it came out of not wanting to be stuck with Windows-only vendor software. Before that I worked on a bimanual robot bartender, a fiber-optic connector insertion stack for the Intrinsic AI Challenge, and a patent-pending ultrasound device for eye floaters.',
+        body: 'My capstone, VESPR, is a quadcopter built to perch on poles, branches and rails with a bird-inspired, gear-driven claw, using only the sensors it carries, and the open-source motion-capture rig I built to test it came out of not wanting to be stuck with Windows-only vendor software. Before that I worked on a bimanual robot bartender, a fiber-optic connector insertion stack for the Intrinsic AI Challenge, and a patent-pending ultrasound device for eye floaters.',
       },
       {
         lead: "I've spent time in a few very different labs.",
@@ -318,15 +353,16 @@ export const site: Site = {
       eyebrow: 'GIX Capstone · In progress',
       title: 'VESPR — Bio-Inspired Autonomous Perching Drone',
       context: 'Team of 4 · 2026–27 · Vision-Enabled System for Perching and Reconnaissance',
-      // source: vespr/src/perch_eval/results/RESULTS.md:29 (8 h overnight run)
+      // source: resume (VESPR bullets: poles/branches/rails, onboard-only sensing, project lead, gear-driven claw)
+      // VERIFY: wildfire reconnaissance is not in the resume or the team repo
+      // VERIFY: gimbal flight and first free flight are not in the resume or the team repo (shown in the flight videos)
       description:
-        'A quadrotor that has to find a branch, land on it and lock on with a non-backdrivable claw that holds at zero power, using only its own camera and computer: motion capture may grade the flight but is never allowed to steer it. I own the mechanical design, motion capture and evaluation, and so far have characterised the onboard D435i IMU from an 8-hour overnight Allan-variance run and built PANOPTES, the mocap system that will measure it.',
-      // source: vespr/src/perch_eval/results/RESULTS.md:29 (8 h overnight run)
+        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, gear-driven claw and onboard-only sensing, aimed at wildfire reconnaissance. I lead the project and the claw’s mechanical design, and the platform has flown on a test gimbal and completed its first free flight.',
       summary:
-        'A quadrotor that has to find a branch, land on it and lock on with a non-backdrivable claw that holds at zero power, using only its own camera and computer: motion capture may grade the flight but is never allowed to steer it. I own the mechanical design, motion capture and evaluation, and so far have characterised the onboard D435i IMU from an 8-hour overnight Allan-variance run and built PANOPTES, the mocap system that will measure it.',
+        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, gear-driven claw and onboard-only sensing, aimed at wildfire reconnaissance. I lead the project and the claw’s mechanical design, and the platform has flown on a test gimbal and completed its first free flight.',
       category: 'Mechanical Design',
       secondaryCategory: 'Autonomy & Navigation',
-      tags: ['Mechanical Design', 'ROS 2', 'PX4', 'State Estimation', 'Onboard Autonomy', 'Bio-Inspired', 'Jetson'],
+      tags: ['Mechanical Design', 'ROS 2', 'PX4', 'State Estimation', 'Onboard Autonomy', 'Bio-Inspired', 'Raspberry Pi'],
       links: [
         { kind: 'github', label: 'GitHub (team repo)', href: 'https://github.com/cidneyho/vespr' },
         // Absolute URL: links are rendered with the raw href (no base prefix), so a relative path would break under /WebsitePortfolio/.
@@ -346,31 +382,62 @@ export const site: Site = {
             alt: 'Allan deviation of the RealSense D435i accelerometer (x, y, z) from the 8-hour overnight run, measured curves with the fitted noise model',
           },
         ],
+        videos: [
+          {
+            src: '/projects/vespr/gimbal-flight-1.mp4',
+            poster: '/projects/vespr/gimbal-flight-1-poster.webp',
+            caption: 'Gimbal flight test',
+            width: 1080,
+            height: 608,
+          },
+          {
+            src: '/projects/vespr/free-flight-1.mp4',
+            poster: '/projects/vespr/free-flight-1-poster.webp',
+            caption: 'First free flight (pilot-flown)',
+            width: 608,
+            height: 1080,
+          },
+        ],
       },
-      // VERIFY: "Project lead" not in repo; docs/system-map/README.md:27 lists Rushav as owner of mechanical, mocap, eval
+      // source: resume ("Project lead, team of 4"); docs/system-map/README.md:27 lists Rushav as owner of mechanical, mocap, eval
       role: 'Project lead · Mechanical, motion capture & evaluation',
       team: '4 (Rushav Dash, Cidney Ho, John Huang, Keochonodom Taing)',
-      // VERIFY: not found in repo (first commit 2026-10-08)
-      timeline: 'Sep 2026 – Jun 2027',
-      stack: 'Holybro X500 V2, Pixhawk 6C (PX4), Jetson Orin Nano, RealSense D435i, ESP32, ROS 2 Jazzy, Gazebo Harmonic, Onshape, FDM printing',
+      // source: resume
+      timeline: 'Aug 2026 – Apr 2027',
+      // source: resume (X500 V2, Pixhawk 6C, Raspberry Pi 5, D435i, parametric CAD); repo README (PX4 v1.16, ROS 2 Jazzy, Gazebo Harmonic) and docs/system-map (ESP32, OptiTrack)
+      // VERIFY: the repo (docs/system-map/overview.md) names a Jetson Orin Nano as the companion computer; the resume and this brief say Raspberry Pi 5
+      stack: 'Holybro X500 V2, Pixhawk 6C, Raspberry Pi 5, RealSense D435i, ESP32, PX4 v1.16, ROS 2 Jazzy, Gazebo Harmonic, OptiTrack, parametric CAD, FDM printing',
       problem:
-        // VERIFY: wildfire / WA DNR use case not found in repo (kept from the previous copy)
-        "Long-duration wildfire watch needs a camera that can both move and stay put: fixed cameras can't relocate and loitering drones can't stay up. VESPR's answer is to perch, which means finding and landing on a branch using only onboard sensing, and proving the onboard estimate is accurate against an independent measurement that never touches the flight loop.",
+        // VERIFY: wildfire / WA DNR use case not found in repo or resume (kept from the previous copy)
+        "Long-duration wildfire watch needs a camera that can both move and stay put: fixed cameras can't relocate and loitering drones can't stay up. VESPR's answer is to perch, which means finding and landing on a pole, branch or rail using only onboard sensing, and proving the onboard estimate is accurate against an independent measurement that never touches the flight loop.",
       approach:
-        // VERIFY: repo (docs/system-map, synced 2026-10-19) describes an N20 lead-screw "handcuff" claw on an ESP32; the previous copy described a spring/ratchet/Dynamixel leg. Confirm which is current.
-        'Three computers split by timing: a Pixhawk 6C running PX4 flies; a Jetson Orin Nano running ROS 2 Jazzy sees the branch through a RealSense D435i and runs a 13-state perch cycle (search, approach, align, touchdown, grasp, motors off, release, climb out); an ESP32 drives N20 gearmotors that close a top-mounted, non-backdrivable claw with zero holding power. Motion capture feeds only an evaluator, and is phased out in stages so every reported result comes from vision-only flight.',
+        // source: resume (gear-driven claw replacing the spring-and-ratchet concept, simpler and more predictable, keeps effort on autonomy)
+        // VERIFY: spur gear train, two toothed curved jaws and a micro-switch on each jaw are from the brief only; not in the repo or resume
+        // VERIFY: motor is from the repo system map (docs/system-map/wiring.md: N20 gearmotors on an ESP32), last updated 2026-10-19, before the gear-driven redesign; gear ratio, grip diameter and unpowered holding behaviour are not in the repo
+        // source: repo docs/system-map/overview.md (Pixhawk flies; companion computer runs ROS 2 and the perch cycle; mocap measures, never steers)
+        'The claw is gear-driven. It replaced an earlier spring-and-ratchet concept with a simpler, more predictable mechanism, so the team’s effort goes into autonomy rather than mechanism tuning. An N20 gearmotor, run by an ESP32 leg controller, drives a spur gear train that closes two toothed, curved jaws around the perch, and a micro-switch on each jaw detects contact. Above it, the Pixhawk 6C running PX4 flies, the companion computer runs ROS 2 perception and the perch-cycle state machine from the RealSense D435i, and motion capture only grades the flight: it is never allowed to steer it.',
+      // VERIFY: gimbal construction (3D-printed, rotating base), its axes / degrees of freedom, OptiTrack markers on the airframe and the pilot-flown free flight are not in the repo or resume (the flight videos show the gimbal rig and a pilot on the radio)
+      testing:
+        'A 3D-printed test gimbal on a rotating base holds the drone while it flies, so attitude control and tuning can be checked safely before free flight. OptiTrack markers on the airframe let PANOPTES track it. After the gimbal tests, the drone made its first free flight, flown by a pilot.',
       contribution:
-        // VERIFY: claw CAD, flight-platform build-up and prop guards are not in the repo; owner table lists Rushav for mechanical (docs/system-map/README.md:27)
-        'Mechanical design of the claw and leg, and the build-up of the flight platform. In the team repo I wrote the perch_eval package: a D435i IMU logger that timestamps every sample on the camera clock and catches counter wraps, silently dropped samples and clock jumps, plus an Allan-variance analysis that produced the noise parameters for the state estimator. I also built PANOPTES, the ground-truth mocap system, and own the planned vision-vs-mocap evaluator.',
+        // source: resume (pitched the capstone, assembled the team, six-phase plan; platform build-up; claw in parametric CAD); repo src/perch_eval
+        'Project lead: I pitched the student-led capstone, assembled the team and defined the six-phase plan. I built up the flight platform and lead the mechanical design of the gear-driven perching claw in parametric CAD. In the team repo I wrote the perch_eval package: a D435i IMU logger that timestamps every sample on the camera clock and catches counter wraps, silently dropped samples and clock jumps, plus an Allan-variance analysis that produced the noise parameters for the state estimator. I also built PANOPTES, the ground-truth mocap system, and own the planned vision-vs-mocap evaluator.',
       results: [
+        // source: resume
+        'Done: flight platform built (Holybro X500 V2, Pixhawk 6C, Raspberry Pi 5, RealSense D435i).',
+        // VERIFY: not in repo or resume (shown in the gimbal flight video)
+        'Done: gimbal flight testing.',
+        // VERIFY: not in repo or resume (shown in the free-flight video)
+        'Done: first free flight.',
+        // VERIFY: resume says I'm leading the gear-driven claw design, not that it is finalized; repo has no claw CAD
+        'Done: gear-driven claw design finalized.',
+        'Every flight so far has been flown by a pilot. The goal is a drone that flies and perches fully autonomously, but autonomy has not been demonstrated on the real aircraft yet.',
         // source: vespr/src/perch_eval/results/RESULTS.md:29-30
-        'Done: 8-hour overnight IMU characterisation on the Jetson (5,827,479 accel and 5,772,490 gyro samples), giving measured noise density, bias instability and random walk per axis.',
+        'Done: 8-hour overnight IMU characterisation (5,827,479 accel and 5,772,490 gyro samples), giving measured noise density, bias instability and random walk per axis.',
         // source: vespr/src/perch_eval/results/RESULTS.md:46 and :49
         'Done: found the IMU actually runs at 202.31 Hz (accel) against 200 Hz requested, and that 15 samples were lost inside the camera where frame counters cannot see them.',
-        'Done (team): PX4 SITL + Gazebo perch worlds, Jetson ↔ Pixhawk link over uXRCE-DDS, RealSense capture pipeline.',
-        // VERIFY: not found in repo (kept from the previous copy)
-        'Claw design ~90% finalized.',
-        'Planned: vision-guided perch flights, and the vision-vs-mocap accuracy, success-rate, energy and endurance numbers.',
+        'Done (team): PX4 SITL + Gazebo perch worlds, companion computer ↔ Pixhawk link over uXRCE-DDS, RealSense capture pipeline.',
+        'Planned: autonomous vision-guided perch flights, and the vision-vs-mocap accuracy, success-rate, energy and endurance numbers.',
       ],
     },
     {
@@ -673,15 +740,15 @@ export const site: Site = {
     {
       institution: 'University of Washington',
       degree: 'M.S. Technology Innovation (Robotics) · Global Innovation Exchange',
-      start: '2025',
-      end: '2027',
+      start: 'Sep 2025',
+      end: 'Mar 2027 (expected)',
       logo: '/sponsors/uw-w.svg',
     },
     {
       institution: 'University of Washington',
       degree: 'B.S. Mechanical Engineering',
-      start: '2021',
-      end: '2025',
+      start: 'Sep 2021',
+      end: 'Jun 2025',
       logo: '/sponsors/uw-w.svg',
     },
   ],

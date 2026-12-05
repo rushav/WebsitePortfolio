@@ -56,9 +56,7 @@ const pathname = Astro.url.pathname;
       <div class="identity__row">
         {
           showAvatar ? (
-            <div class="media media--1x1 identity__avatar" aria-hidden="true">
-              <span class="media__label">{site.about.avatar}</span>
-            </div>
+            <img class="identity__avatar" src={url(site.about.avatar)} width="40" height="40" alt="" decoding="async" />
           ) : (
             <Monogram initials={site.initials} />
           )
@@ -168,21 +166,14 @@ const pathname = Astro.url.pathname;
     gap: 0.75rem;
   }
 
+  /* Face crop of the studio portrait; /about only (the home page keeps the monogram). */
   .identity__avatar {
     width: 40px;
+    height: 40px;
     flex: none;
     border-radius: 10px;
-  }
-
-  .identity__avatar::before {
-    inset: 4px;
-    border-radius: 6px;
-  }
-
-  .identity__avatar .media__label {
-    font-size: 8px;
-    padding: 0;
-    letter-spacing: 0.04em;
+    object-fit: cover;
+    background: var(--surface);
   }
 
   .identity__name {

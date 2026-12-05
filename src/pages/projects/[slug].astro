@@ -6,6 +6,8 @@ import { url } from '../../lib/url';
 import Media from '../../components/Media.astro';
 import StatTiles from '../../components/StatTiles.astro';
 import Icon from '../../components/Icon.astro';
+import { Image } from 'astro:assets';
+import { asset } from '../../lib/covers';
 
 export function getStaticPaths() {
   return site.projects.map((project, i) => ({
@@ -35,8 +37,14 @@ const meta = [
 const blocks = [
   { label: 'Problem', body: project.problem },
   { label: 'Approach', body: project.approach },
+  ...(project.testing ? [{ label: 'Testing', body: project.testing }] : []),
   { label: 'My contribution', body: project.contribution },
 ];
+
+const videos = project.media.videos ?? [];
+/* Columns sized by aspect ratio so side-by-side videos share one height and neither is cropped. */
+const videoCols = videos.map((v) => `${(v.width / v.height).toFixed(4)}fr`).join(' ');
+const gallery = project.media.gallery.map((g) => ({ ...g, image: asset(g.src) }));
 
 const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'play', external: 'external' } as const;
 ---
@@ -123,13 +131,57 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
       }
 
       {
-        project.media.gallery.length > 0 && (
+        videos.length > 0 && (
+          <section class="meta project__block" aria-label="Video" data-reveal>
+            <h3 class="label">Video</h3>
+            <ul class="project__videos" style={`--video-cols:${videoCols}`}>
+              {videos.map((v) => (
+                <li>
+                  <figure class="project__figure">
+                    <video
+                      class="project__video"
+                      src={url(v.src)}
+                      poster={url(v.poster)}
+                      width={v.width}
+                      height={v.height}
+                      style={`aspect-ratio:${v.width} / ${v.height}`}
+                      controls
+                      muted
+                      playsinline
+                      preload="metadata"
+                    />
+                    <figcaption class="project__caption">{v.caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        gallery.length > 0 && (
           <section class="meta project__block" aria-label="Gallery" data-reveal>
             <h3 class="label">Gallery</h3>
+            {/* Masonry columns: every image keeps its own aspect ratio (4:3, 3:4, 1:1 …), never cropped. */}
             <ul class="project__gallery">
-              {project.media.gallery.slice(0, 4).map((g) => (
+              {gallery.map((g) => (
                 <li>
-                  <Media label={g.alt} src={g.src} ratio="4x3" />
+                  <figure class="project__figure">
+                    <Image
+                      class="project__shot"
+                      src={g.image}
+                      alt={g.alt}
+                      widths={[480, 800, 1200]}
+                      sizes="(min-width: 901px) calc(36vw - 48px), (min-width: 641px) calc(50vw - 48px), calc(100vw - 64px)"
+                      format="webp"
+                      quality={82}
+                      loading="lazy"
+                      decoding="async"
+                      style={`aspect-ratio:${g.image.width} / ${g.image.height}`}
+                    />
+                    {g.caption && <figcaption class="project__caption">{g.caption}</figcaption>}
+                  </figure>
                 </li>
               ))}
             </ul>
@@ -269,9 +321,47 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
   }
 
   .project__gallery {
+    columns: 2;
+    column-gap: 0.75rem;
+  }
+
+  .project__gallery > li {
+    break-inside: avoid;
+    margin-bottom: 0.75rem;
+  }
+
+  .project__figure {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  /* :global: <Image> renders the <img> outside this component's scope. */
+  .project__figure :global(.project__shot),
+  .project__video {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+
+  .project__video {
+    object-fit: contain;
+  }
+
+  .project__caption {
+    font-size: var(--fs-small);
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  .project__videos {
+    display: grid;
+    grid-template-columns: var(--video-cols);
     gap: 0.75rem;
+    align-items: start;
   }
 
   .pager {
@@ -314,6 +404,22 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
   @media (max-width: 640px) {
     .project__meta {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .project__videos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Stacked: keep a portrait clip from running taller than the screen. */
+    .project__video {
+      width: auto;
+      max-width: 100%;
+      max-height: 80svh;
+      margin-inline: auto;
+    }
+
+    .project__gallery {
+      columns: 1;
     }
   }
 

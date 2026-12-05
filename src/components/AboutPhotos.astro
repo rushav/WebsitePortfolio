@@ -1,0 +1,181 @@
+---
+/**
+ * About photo composition: a 4:5 studio portrait with a smaller 3:4 candid
+ * card overlapping its bottom-right corner, matted in --bg-frame and tilted -3°.
+ *
+ * Motion (CSS only, off under reduced motion):
+ *  - load: the portrait fades and rises; the inset follows 120ms later from
+ *    slightly lower-right and settles into its tilt. Skipped while the first-
+ *    visit build sequence runs (html.is-building), which builds both itself.
+ *  - hover (fine pointers): the inset straightens and lifts 4px while the
+ *    portrait drifts 4px the other way.
+ * `data-build` sits on the outer wrappers and all transforms on inner
+ * elements, so the build wipe and these transforms never fight.
+ */
+import { site } from '../content/site';
+import { url } from '../lib/url';
+
+const { photo, inset } = site.about;
+---
+
+<figure class="ap">
+  <div class="ap__main" data-build="img 4:5">
+    <div class="ap__drift">
+      <img
+        class="ap__portrait"
+        src={url(photo.src)}
+        srcset={`${url(photo.srcSmall)} 800w, ${url(photo.src)} 1200w`}
+        sizes="(min-width: 901px) calc((72vw - 96px) * 0.6), (min-width: 768px) calc(60vw - 40px), calc(100vw - 64px)"
+        width="1200"
+        height="1500"
+        alt={photo.alt}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  </div>
+
+  <div class="ap__inset" data-build="img 3:4">
+    <div class="ap__card">
+      <img class="ap__candid" src={url(inset.src)} width="723" height="964" alt={inset.alt} loading="eager" decoding="async" />
+    </div>
+    <figcaption class="ap__label">{inset.label}</figcaption>
+  </div>
+</figure>
+
+<style>
+  /* Desktop: portrait fills the left 60%; the inset is 40% of the portrait's
+     width (24% of the area), overlapping its right edge by 15% of the
+     portrait's width and straddling its bottom edge. The figure's height is
+     the portrait's, so the overhang (inset + label) is paid for with margin. */
+  .ap {
+    --portrait: 60%;
+    --inset-w: 24%;
+    --inset-left: 51%; /* 60% − 15% of 60% */
+    --inset-top: 68%; /* of the portrait's height */
+    position: relative;
+    /* Capped so the 4:5 portrait fits a laptop viewport; margin % is of the parent, hence the min(). */
+    width: 100%;
+    max-width: 760px;
+    margin: 0 0 calc(min(100%, 760px) * 0.08 + 2.5rem);
+  }
+
+  .ap__main {
+    width: var(--portrait);
+  }
+
+  .ap__drift,
+  .ap__card {
+    transition: transform 400ms var(--ease-hover);
+  }
+
+  .ap__portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--r-card);
+    /* The grey backdrop matches --surface: no border, only a very soft shadow. */
+    box-shadow:
+      0 1px 2px rgba(17, 17, 17, 0.04),
+      0 18px 40px -22px rgba(17, 17, 17, 0.22);
+  }
+
+  .ap__inset {
+    position: absolute;
+    left: var(--inset-left);
+    top: var(--inset-top);
+    width: var(--inset-w);
+    /* The candid is 723px wide natively and soft: never show it larger than ~380px. */
+    max-width: 380px;
+    display: grid;
+    /* minmax(0, 1fr): the label must never widen the card. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .ap__card {
+    transform: rotate(-3deg);
+    border: 6px solid var(--bg-frame);
+    border-radius: var(--r-card);
+    background: var(--bg-frame);
+    box-shadow:
+      0 1px 2px rgba(17, 17, 17, 0.06),
+      0 14px 32px -14px rgba(17, 17, 17, 0.28);
+  }
+
+  .ap__candid {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: 60% 35%; /* face, hands and the claw */
+    border-radius: calc(var(--r-card) - 6px);
+  }
+
+  .ap__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* ---- Motion ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.is-building)) .ap__drift {
+      animation: ap-rise 700ms var(--ease-out) backwards;
+    }
+
+    :global(html:not(.is-building)) .ap__card {
+      animation: ap-settle 750ms var(--ease-out) 120ms backwards;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ap:hover .ap__card {
+        transform: translateY(-4px) rotate(0deg);
+      }
+
+      .ap:hover .ap__drift {
+        transform: translateY(4px);
+      }
+    }
+  }
+
+  @keyframes ap-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes ap-settle {
+    from {
+      opacity: 0;
+      transform: translate(18px, 22px) rotate(2deg);
+    }
+  }
+
+  /* ---- Mobile: portrait full width, inset at ~45% still overlapping the corner ---- */
+  @media (max-width: 767px) {
+    .ap {
+      --portrait: 100%;
+      --inset-w: 45%;
+      --inset-left: auto;
+      --inset-top: 66%;
+      margin-bottom: calc(18% + 2.5rem);
+    }
+
+    .ap__inset {
+      left: auto;
+      right: 4%;
+    }
+
+    .ap__label {
+      white-space: normal;
+    }
+  }
+</style>
