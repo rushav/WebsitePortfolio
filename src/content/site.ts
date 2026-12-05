@@ -291,7 +291,7 @@ export const site: Site = {
   initials: 'RD',
   title: 'Robotics & Mechatronics Engineer',
   descriptor:
-    'Building bio-inspired robots with on-board autonomy, from mechanism design through the perception and control stack.',
+    'Building bio-inspired robots with [[on-board autonomy|autonomy]], from [[mechanism design|mech]] through the perception and control stack.',
   headline: ['Bio-inspired,', 'self-reliant', 'robots.'],
   aboutHeadline: ['Hey there,', "I'm Rushav."],
   availability: {
@@ -335,15 +335,15 @@ export const site: Site = {
     paragraphs: [
       {
         lead: "I'm a robotics engineer with a mechanical engineering foundation, finishing my master's in robotics at the University of Washington's Global Innovation Exchange.",
-        body: 'I like the part of robotics where CAD, control code, and a soldering iron all have to agree with each other. Most of what I build sits right there: the mechanism, the autonomy that drives it, and the physical prototype that proves it works.',
+        body: 'I like the part of robotics where [[CAD|mech]], control code, and a soldering iron all have to agree with each other. Most of what I build sits right there: the mechanism, the autonomy that drives it, and the physical prototype that proves it works.',
       },
       {
         lead: "I'm drawn to robots that borrow from biology.",
-        body: 'My capstone, VESPR, is a quadcopter built to perch on poles, branches and rails with a bird-inspired, gear-driven claw, using only the sensors it carries, and the open-source motion-capture rig I built to test it came out of not wanting to be stuck with Windows-only vendor software. Before that I worked on a bimanual robot bartender, a fiber-optic connector insertion stack for the Intrinsic AI Challenge, and a patent-pending ultrasound device for eye floaters.',
+        body: 'My capstone, VESPR, is a quadcopter built to perch on poles, branches and rails with a bird-inspired, [[gear-driven claw|mech]], using only the sensors it carries, and the open-source __motion-capture rig I built__ to test it came out of not wanting to be stuck with Windows-only vendor software. Before that I worked on a [[bimanual|manip]] robot bartender, a fiber-optic connector insertion stack for the Intrinsic AI Challenge, and a **patent-pending** ultrasound device for eye floaters.',
       },
       {
         lead: "I've spent time in a few very different labs.",
-        body: "I built production haptic devices at OneCourt, worked on R&D engineering at Zap Energy's fusion program, did research in the Posner Group, and currently help students run the 3D printers, laser cutters, and mills in the GIX Prototype Lab. That mix taught me to ship hardware that other people have to use, not just demo.",
+        body: "__I built production haptic devices__ at OneCourt, worked on R&D engineering at Zap Energy's fusion program, did research in the Posner Group, and currently help students run the 3D printers, laser cutters, and mills in the GIX Prototype Lab. That mix taught me to ship hardware that other people have to use, not just demo.",
       },
       {
         lead: "Outside the lab I'm usually climbing or cooking.",
@@ -363,9 +363,9 @@ export const site: Site = {
       // VERIFY: wildfire reconnaissance is not in the resume or the team repo
       // VERIFY: gimbal flight and first free flight are not in the resume or the team repo (shown in the flight videos)
       description:
-        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, gear-driven claw and onboard-only sensing, aimed at wildfire reconnaissance. I lead the project and the claw’s mechanical design, and the platform has flown on a test gimbal and completed its first free flight.',
+        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, [[gear-driven claw|mech]] and [[onboard-only sensing|autonomy]], aimed at wildfire reconnaissance. __I lead the project and the claw’s mechanical design__, and the platform has flown on a test gimbal and completed its **first free flight**.',
       summary:
-        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, gear-driven claw and onboard-only sensing, aimed at wildfire reconnaissance. I lead the project and the claw’s mechanical design, and the platform has flown on a test gimbal and completed its first free flight.',
+        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, [[gear-driven claw|mech]] and [[onboard-only sensing|autonomy]], aimed at wildfire reconnaissance. __I lead the project and the claw’s mechanical design__, and the platform has flown on a test gimbal and completed its **first free flight**.',
       category: 'Mechanical Design',
       secondaryCategory: 'Autonomy & Navigation',
       tags: ['Mechanical Design', 'ROS 2', 'PX4', 'State Estimation', 'Onboard Autonomy', 'Bio-Inspired', 'Raspberry Pi'],
@@ -448,19 +448,19 @@ export const site: Site = {
       stack: 'Holybro X500 V2, Pixhawk 6C, Raspberry Pi 5, RealSense D435i, ESP32, PX4 v1.16, ROS 2 Jazzy, Gazebo Harmonic, OptiTrack, parametric CAD, FDM printing',
       problem:
         // VERIFY: wildfire / WA DNR use case not found in repo or resume (kept from the previous copy)
-        "Long-duration wildfire watch needs a camera that can both move and stay put: fixed cameras can't relocate and loitering drones can't stay up. VESPR's answer is to perch, which means finding and landing on a pole, branch or rail using only onboard sensing, and proving the onboard estimate is accurate against an independent measurement that never touches the flight loop.",
+        "Long-duration wildfire watch needs a camera that can both move and stay put: fixed cameras can't relocate and loitering drones can't stay up. VESPR's answer is to perch, which means finding and landing on a pole, branch or rail using only [[onboard sensing|autonomy]], and proving the onboard estimate is accurate against an independent measurement that never touches the flight loop.",
       approach:
         // source: resume (gear-driven claw replacing the spring-and-ratchet concept, simpler and more predictable, keeps effort on autonomy)
         // VERIFY: spur gear train, two toothed curved jaws and a micro-switch on each jaw are from the brief only; not in the repo or resume
         // VERIFY: motor is from the repo system map (docs/system-map/wiring.md: N20 gearmotors on an ESP32), last updated 2026-10-19, before the gear-driven redesign; gear ratio, grip diameter and unpowered holding behaviour are not in the repo
         // source: repo docs/system-map/overview.md (Pixhawk flies; companion computer runs ROS 2 and the perch cycle; mocap measures, never steers)
-        'The claw is gear-driven. It replaced an earlier spring-and-ratchet concept with a simpler, more predictable mechanism, so the team’s effort goes into autonomy rather than mechanism tuning. An N20 gearmotor, run by an ESP32 leg controller, drives a spur gear train that closes two toothed, curved jaws around the perch, and a micro-switch on each jaw detects contact. Above it, the Pixhawk 6C running PX4 flies, the companion computer runs ROS 2 perception and the perch-cycle state machine from the RealSense D435i, and motion capture only grades the flight: it is never allowed to steer it.',
+        'The claw is gear-driven. It replaced an earlier spring-and-ratchet concept with a simpler, more predictable mechanism, so the team’s effort goes into autonomy rather than mechanism tuning. An N20 gearmotor, run by an [[ESP32|mech]] leg controller, drives a [[spur gear train|mech]] that closes two toothed, curved jaws around the perch, and a micro-switch on each jaw detects contact. Above it, the Pixhawk 6C running [[PX4|autonomy]] flies, the companion computer runs [[ROS 2|autonomy]] perception and the perch-cycle state machine from the [[RealSense D435i|perception]], and motion capture only grades the flight: it is never allowed to steer it.',
       // VERIFY: gimbal construction (3D-printed, rotating base), its axes / degrees of freedom, OptiTrack markers on the airframe and the pilot-flown free flight are not in the repo or resume (the flight videos show the gimbal rig and a pilot on the radio)
       testing:
-        'A 3D-printed test gimbal on a rotating base holds the drone while it flies, so attitude control and tuning can be checked safely before free flight. OptiTrack markers on the airframe let PANOPTES track it. After the gimbal tests, the drone made its first free flight, flown by a pilot.',
+        'A 3D-printed test gimbal on a rotating base holds the drone while it flies, so [[attitude control|autonomy]] and tuning can be checked safely before free flight. [[OptiTrack|perception]] markers on the airframe let PANOPTES track it. After the gimbal tests, the drone made its **first free flight**, flown by a pilot.',
       contribution:
         // source: resume (pitched the capstone, assembled the team, six-phase plan; platform build-up; claw in parametric CAD); repo src/perch_eval
-        'Project lead: I pitched the student-led capstone, assembled the team and defined the six-phase plan. I built up the flight platform and lead the mechanical design of the gear-driven perching claw in parametric CAD. In the team repo I wrote the perch_eval package: a D435i IMU logger that timestamps every sample on the camera clock and catches counter wraps, silently dropped samples and clock jumps, plus an Allan-variance analysis that produced the noise parameters for the state estimator. I also built PANOPTES, the ground-truth mocap system, and own the planned vision-vs-mocap evaluator.',
+        'Project lead: I pitched the student-led capstone, assembled the team and defined the six-phase plan. __I built up the flight platform__ and lead the mechanical design of the gear-driven perching claw in [[parametric CAD|mech]]. In the team repo __I wrote the perch_eval package__: a D435i IMU logger that timestamps every sample on the camera clock and catches counter wraps, silently dropped samples and clock jumps, plus an [[Allan-variance analysis|perception]] that produced the noise parameters for the [[state estimator|autonomy]]. __I also built PANOPTES__, the ground-truth mocap system, and own the planned vision-vs-mocap evaluator.',
       results: [
         // source: resume
         'Done: flight platform built (Holybro X500 V2, Pixhawk 6C, Raspberry Pi 5, RealSense D435i).',
@@ -472,10 +472,10 @@ export const site: Site = {
         'Done: gear-driven claw design finalized.',
         'Every flight so far has been flown by a pilot. The goal is a drone that flies and perches fully autonomously, but autonomy has not been demonstrated on the real aircraft yet.',
         // source: vespr/src/perch_eval/results/RESULTS.md:29-30
-        'Done: 8-hour overnight IMU characterisation (5,827,479 accel and 5,772,490 gyro samples), giving measured noise density, bias instability and random walk per axis.',
+        'Done: **8-hour** overnight [[IMU characterisation|perception]] (5,827,479 accel and 5,772,490 gyro samples), giving measured noise density, bias instability and random walk per axis.',
         // source: vespr/src/perch_eval/results/RESULTS.md:46 and :49
-        'Done: found the IMU actually runs at 202.31 Hz (accel) against 200 Hz requested, and that 15 samples were lost inside the camera where frame counters cannot see them.',
-        'Done (team): PX4 SITL + Gazebo perch worlds, companion computer ↔ Pixhawk link over uXRCE-DDS, RealSense capture pipeline.',
+        'Done: found the IMU actually runs at **202.31 Hz** (accel) against 200 Hz requested, and that **15 samples were lost** inside the camera where frame counters cannot see them.',
+        'Done (team): [[PX4 SITL|autonomy]] + [[Gazebo|software]] perch worlds, companion computer ↔ Pixhawk link over uXRCE-DDS, RealSense capture pipeline.',
         'Planned: autonomous vision-guided perch flights, and the vision-vs-mocap accuracy, success-rate, energy and endurance numbers.',
       ],
     },
@@ -488,10 +488,10 @@ export const site: Site = {
       context: 'GIX · 2026 · 10× OptiTrack Prime 13W · Kinova Gen3',
       // source: Panoptes/README.md:3 (ten cameras); Panoptes/docs/FINDINGS.md:33 (0.172 px RMS, 80 views, cx range 1.03 px over 3 sessions)
       description:
-        "A motion-capture system built from scratch for Linux on ten OptiTrack Prime 13W cameras, because the vendor's software is Windows-only and its Linux SDK stops at 2D blob centroids, leaving calibration, triangulation and pose to build on thinly documented hardware. I built all of it, including robot-arm-driven calibration on a Kinova Gen3 that fits a camera's intrinsics at 0.172 px RMS over 80 views, with the principal point repeating to 1.03 px across three sessions.",
+        "A [[motion-capture system|perception]] built from scratch for Linux on ten OptiTrack Prime 13W cameras, because the vendor's software is Windows-only and its Linux SDK stops at 2D blob centroids, leaving calibration, triangulation and pose to build on thinly documented hardware. __I built all of it__, including [[robot-arm-driven calibration|perception]] on a Kinova Gen3 that fits a camera's intrinsics at **0.172 px RMS** over 80 views, with the principal point repeating to 1.03 px across three sessions.",
       // source: Panoptes/README.md:3 (ten cameras); Panoptes/docs/FINDINGS.md:33 (0.172 px RMS, 80 views, cx range 1.03 px over 3 sessions)
       summary:
-        "A motion-capture system built from scratch for Linux on ten OptiTrack Prime 13W cameras, because the vendor's software is Windows-only and its Linux SDK stops at 2D blob centroids, leaving calibration, triangulation and pose to build on thinly documented hardware. I built all of it, including robot-arm-driven calibration on a Kinova Gen3 that fits a camera's intrinsics at 0.172 px RMS over 80 views, with the principal point repeating to 1.03 px across three sessions.",
+        "A [[motion-capture system|perception]] built from scratch for Linux on ten OptiTrack Prime 13W cameras, because the vendor's software is Windows-only and its Linux SDK stops at 2D blob centroids, leaving calibration, triangulation and pose to build on thinly documented hardware. __I built all of it__, including [[robot-arm-driven calibration|perception]] on a Kinova Gen3 that fits a camera's intrinsics at **0.172 px RMS** over 80 views, with the principal point repeating to 1.03 px across three sessions.",
       category: 'Perception',
       tags: ['Calibration', 'Computer Vision', 'C++', 'OpenCV', 'Python', 'Linux', 'Ground Truth', 'Kinova Gen3'],
       links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/Panoptes' }],
@@ -521,18 +521,18 @@ export const site: Site = {
       timeline: 'Aug 2026 – present',
       stack: 'C++17, Python, OpenCV 4.6 / 5.x, OptiTrack Camera SDK, Kinova Kortex API, CMake, Ubuntu 24.04',
       problem:
-        "VESPR has to prove its onboard state estimate is accurate, which needs an independent ground truth that never enters the drone's control loop. OptiTrack's Motive only runs on Windows, and the Linux Camera SDK provides camera control, hardware frame sync and 2D blob centroids, nothing above that, with behaviour that has to be measured rather than read from docs.",
+        "VESPR has to prove its onboard [[state estimate|autonomy]] is accurate, which needs an independent [[ground truth|perception]] that never enters the drone's control loop. OptiTrack's Motive only runs on Windows, and the Linux Camera SDK provides camera control, hardware frame sync and 2D blob centroids, nothing above that, with behaviour that has to be measured rather than read from docs.",
       approach:
-        'A C++ library wraps every SDK quirk once, with one small tool per stage: discovery, streaming, ChArUco detection, capture and IR masking. Python (OpenCV 5) solves intrinsics and runs a DLT + Levenberg-Marquardt triangulator. A calibration is accepted on zero empty cells in a coverage grid rather than on RMS, and a Kinova Gen3 arm carries the camera through taught viewpoints so sessions repeat. A synthetic accuracy study checks the mounted layout before extrinsics exist.',
+        'A [[C++|software]] library wraps every SDK quirk once, with one small tool per stage: discovery, streaming, [[ChArUco detection|perception]], capture and IR masking. Python ([[OpenCV 5|perception]]) solves intrinsics and runs a DLT + [[Levenberg-Marquardt|perception]] triangulator. A calibration is accepted on zero empty cells in a coverage grid rather than on RMS, and a [[Kinova Gen3|manip]] arm carries the camera through taught viewpoints so sessions repeat. A synthetic accuracy study checks the mounted layout before extrinsics exist.',
       // source: git shortlog -sn on rushav/Panoptes
-      contribution: 'All of it: every commit in the repo is mine, from measuring the SDK’s undocumented behaviour through the arm-driven calibration.',
+      contribution: '__All of it__: every commit in the repo is mine, from measuring the SDK’s undocumented behaviour through the arm-driven calibration.',
       results: [
         // source: Panoptes/docs/FINDINGS.md:38 (IR masks on all ten cameras, 0 residual sources)
-        'All ten cameras discovered and streaming blob centroids at once, with IR blocking masks learned on every camera (0 residual sources).',
+        'All **ten cameras** discovered and streaming blob centroids at once, with IR blocking masks learned on every camera (**0 residual sources**).',
         // source: Panoptes/docs/FINDINGS.md:33 (0.172 px, 80 views; cx range 1.03 px; 2.4× tighter than hand-held)
-        'Arm-driven intrinsics: 0.172 px RMS over 80 views; principal point repeats to 1.03 px across 3 sessions, 2.4× tighter than hand-held.',
+        'Arm-driven intrinsics: **0.172 px RMS** over 80 views; principal point repeats to **1.03 px** across 3 sessions, **2.4× tighter** than hand-held.',
         // source: Panoptes/docs/FINDINGS.md:40 (0.077 mm median perch box; 19% untriangulable)
-        'Synthetic accuracy study: 0.077 mm median triangulation floor at the perch, and 19% of the volume (top of the room) found untriangulable with the current aim.',
+        'Synthetic accuracy study: **0.077 mm** median triangulation floor at the perch, and 19% of the volume (top of the room) found untriangulable with the current aim.',
         // VERIFY: not found in repo; hand-held sessions in Panoptes/docs/FINDINGS.md:494-496 are 0.359–0.383 px RMS
         'Hand-held intrinsics: 0.32–0.39 px RMS.',
         'Next: frame sync across cameras, extrinsics (wand + L-frame), marker labeling, rigid-body pose and streaming.',
@@ -559,9 +559,9 @@ export const site: Site = {
       title: 'Intrinsic AI Challenge — Fiber-Optic Connector Insertion',
       context: 'Intrinsic / Google DeepMind · Mar–May 2026 · UR5e in simulation',
       description:
-        'A full perception-and-control stack, built solo in ten weeks, for a simulated UR5e inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned ACT policy 123 to 50 and shipped as the final submission.',
+        'A full perception-and-control stack, __built solo in ten weeks__, for a simulated [[UR5e|manip]] inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned [[ACT policy|perception]] **123 to 50** and shipped as the final submission.',
       summary:
-        'A full perception-and-control stack, built solo in ten weeks, for a simulated UR5e inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned ACT policy 123 to 50 and shipped as the final submission.',
+        'A full perception-and-control stack, __built solo in ten weeks__, for a simulated [[UR5e|manip]] inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned [[ACT policy|perception]] **123 to 50** and shipped as the final submission.',
       category: 'Manipulation',
       tags: ['Manipulation', 'ROS 2', 'PyTorch', 'Impedance Control', 'Imitation Learning', 'Computer Vision', 'Docker'],
       links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/aic-workspace' }],
@@ -578,11 +578,11 @@ export const site: Site = {
       problem:
         'Insert small connectors into ports whose pose is unknown and randomized each episode; sub-millimeter alignment with no ground truth.',
       approach:
-        'Four per-port ResNet-18 regressors with ray-plane back-projection for pose estimation; Cartesian setpoints to an impedance controller with force-gated descent (5/10/12/22 N) and stiffness modulation. Collected 530 teleoperated demos and trained an ACT policy in parallel.',
-      contribution: 'All of it.',
+        'Four per-port [[ResNet-18|perception]] regressors with ray-plane back-projection for [[pose estimation|perception]]; Cartesian setpoints to an [[impedance controller|manip]] with force-gated descent (5/10/12/22 N) and stiffness modulation. Collected **530 teleoperated demos** and trained an [[ACT policy|perception]] in parallel.',
+      contribution: '__All of it__.',
       results: [
-        'Portal score 41 → 123 across 46+ Docker submissions.',
-        'Classical pipeline beat the learned policy 123 vs 50.',
+        'Portal score **41 → 123** across **46+** Docker submissions.',
+        'Classical pipeline beat the learned policy **123 vs 50**.',
       ],
       stats: [
         { value: '123', label: ['final', 'portal score'] },
@@ -598,9 +598,9 @@ export const site: Site = {
       title: 'Drunky — Bimanual Vision-Servo Robot Bartender',
       context: 'GIX · Spring 2026 · Dual SO-101 arms',
       description:
-        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera YOLO detector and a visual-servo alignment loop. Validated across a 480-trial grid at 62.7% success, with approach angle and occlusion isolated as the dominant failure drivers.',
+        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
       summary:
-        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera YOLO detector and a visual-servo alignment loop. Validated across a 480-trial grid at 62.7% success, with approach angle and occlusion isolated as the dominant failure drivers.',
+        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
       category: 'Manipulation',
       tags: ['Manipulation', 'Visual Servoing', 'ROS 2', 'MoveIt 2', 'YOLO', 'RealSense'],
       links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/tonyechen/drunky_ros#project-evolution--from-a-learned-policy-to-a-vision-servo-pipeline' }],
@@ -617,10 +617,10 @@ export const site: Site = {
       problem:
         'Reliable grasping of small, reflective, partially occluded bottles from two shelf heights with low-cost arms and no fixed bottle positions.',
       approach:
-        'Wrist-camera YOLO bottle detection → visual-servo alignment → MoveIt 2 grasp and pour; a state machine orchestrates both arms.',
+        'Wrist-camera [[YOLO|perception]] bottle detection → [[visual-servo|manip]] alignment → [[MoveIt 2|manip]] grasp and pour; a state machine orchestrates both arms.',
       contribution:
-        'Owned orchestration, the YOLO detector, and the visual-servo alignment loop; designed and ran the 480-trial validation grid.',
-      results: ['62.7% overall success over 480 trials (71.7% top shelf vs 53.8% bottom shelf).'],
+        '__Owned orchestration, the YOLO detector, and the visual-servo alignment loop__; designed and ran the **480-trial validation grid**.',
+      results: ['**62.7% overall success** over **480 trials** (71.7% top shelf vs 53.8% bottom shelf).'],
       stats: [
         { value: '62.7%', label: ['grasp-and-pour', 'success'] },
         { value: '480', label: ['validation', 'trials'] },
@@ -635,9 +635,9 @@ export const site: Site = {
       title: 'ShoeHugger — Autonomous Person-Following Robot',
       context: 'GIX TECHIN 516 · 2025 · TurtleBot3 Waffle',
       description:
-        'A TurtleBot3 that locks onto a person via YOLOv8-pose ankle tracking and follows them through a mapped space with three-zone LiDAR safety logic, wrapped in a translucent "pet" shell with motorized wings. I owned the complete autonomy stack from perception to single-command bringup.',
+        'A TurtleBot3 that locks onto a person via [[YOLOv8-pose|perception]] ankle tracking and follows them through a mapped space with three-zone [[LiDAR|autonomy]] safety logic, wrapped in a translucent "pet" shell with motorized wings. __I owned the complete autonomy stack__ from perception to single-command bringup.',
       summary:
-        'A TurtleBot3 that locks onto a person via YOLOv8-pose ankle tracking and follows them through a mapped space with three-zone LiDAR safety logic, wrapped in a translucent "pet" shell with motorized wings. I owned the complete autonomy stack from perception to single-command bringup.',
+        'A TurtleBot3 that locks onto a person via [[YOLOv8-pose|perception]] ankle tracking and follows them through a mapped space with three-zone [[LiDAR|autonomy]] safety logic, wrapped in a translucent "pet" shell with motorized wings. __I owned the complete autonomy stack__ from perception to single-command bringup.',
       category: 'Autonomy & Navigation',
       tags: ['Autonomous Navigation', 'ROS 2', 'YOLOv8', 'LiDAR', 'SLAM', 'tf2', 'Raspberry Pi'],
       links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/ShoeHugger-TECHIN516-Final' }],
@@ -653,9 +653,9 @@ export const site: Site = {
       stack: 'ROS 2, YOLOv8n-pose, slam_toolbox, LiDAR, Raspberry Pi 4, Docker, systemd',
       problem: 'Follow one specific person at a safe distance in a cluttered space on a Raspberry Pi 4 CPU with no GPU.',
       approach:
-        'YOLOv8n-pose on CPU with EMA-smoothed target locking, three-zone LiDAR safety logic, custom tf2 broadcasting, slam_toolbox mapping, operator UI.',
-      contribution: 'The full autonomy stack and single-command systemd bringup.',
-      results: ['Reliable person-locking and following in live demos.', 'One-command launch from cold boot.'],
+        '[[YOLOv8n-pose|perception]] on CPU with EMA-smoothed target locking, three-zone LiDAR safety logic, custom [[tf2|autonomy]] broadcasting, [[slam_toolbox|autonomy]] mapping, operator UI.',
+      contribution: '__The full autonomy stack__ and single-command [[systemd|software]] bringup.',
+      results: ['**Reliable person-locking** and following in live demos.', '**One-command launch** from cold boot.'],
     },
     {
       slug: 'vitreaclear',
@@ -664,9 +664,9 @@ export const site: Site = {
       title: 'VitreaClear — Non-Invasive Ultrasound for Eye Floaters',
       context: 'UW Mechanical Engineering · 2025 · Project lead, team of 4',
       description:
-        'A therapeutic ultrasound system that displaces vitreous floaters without surgery. I led transducer system design and closed-loop acoustic power control, characterizing beam profiles through iterative water-bath testing to keep the therapeutic zone inside the vitreous chamber.',
+        'A therapeutic ultrasound system that displaces vitreous floaters without surgery. __I led transducer system design__ and [[closed-loop acoustic power control|manip]], characterizing beam profiles through iterative water-bath testing to keep the therapeutic zone inside the vitreous chamber.',
       summary:
-        'A therapeutic ultrasound system that displaces vitreous floaters without surgery. I led transducer system design and closed-loop acoustic power control, characterizing beam profiles through iterative water-bath testing to keep the therapeutic zone inside the vitreous chamber.',
+        'A therapeutic ultrasound system that displaces vitreous floaters without surgery. __I led transducer system design__ and [[closed-loop acoustic power control|manip]], characterizing beam profiles through iterative water-bath testing to keep the therapeutic zone inside the vitreous chamber.',
       category: 'Mechanical Design',
       tags: ['Mechanical Design', 'Transducer Design', 'Control Systems', 'FEA', 'SolidWorks', 'MATLAB', 'Medical Device'],
       links: [],
@@ -683,9 +683,9 @@ export const site: Site = {
       problem:
         'Existing floater treatments are laser or surgical; nothing safe and non-invasive exists for a common, vision-degrading condition.',
       approach:
-        "Focused transducer geometry tuned to the eye's dimensions, closed-loop power control, water-bath beam characterization.",
-      contribution: 'Transducer design, focal geometry optimization, closed-loop power control.',
-      results: ['Patent pending.', 'Externally funded.', 'Hollomon Health Innovation Challenge finalist.'],
+        "Focused [[transducer geometry|mech]] tuned to the eye's dimensions, [[closed-loop power control|manip]], water-bath beam characterization.",
+      contribution: '[[Transducer design|mech]], [[focal geometry optimization|mech]], [[closed-loop power control|manip]].',
+      results: ['**Patent pending**.', 'Externally funded.', 'Hollomon Health Innovation Challenge **finalist**.'],
     },
     {
       slug: 'thoth',
@@ -694,9 +694,9 @@ export const site: Site = {
       title: 'Project Thoth — Multi-Agent SME Knowledge Capture',
       context: '2026 · Team of 4 · Selected to present to T-Mobile leadership',
       description:
-        'An enterprise knowledge platform where AI interviewer agents capture subject-matter-expert knowledge and a confidence-routed classifier retrieves it from per-subject vector stores with a closed-book guard. I built the backend, the classifier, and the authenticated evaluation API.',
+        'An enterprise knowledge platform where AI interviewer agents capture subject-matter-expert knowledge and a [[confidence-routed classifier|software]] retrieves it from per-subject [[vector stores|software]] with a closed-book guard. __I built the backend, the classifier, and the authenticated evaluation API__.',
       summary:
-        'An enterprise knowledge platform where AI interviewer agents capture subject-matter-expert knowledge and a confidence-routed classifier retrieves it from per-subject vector stores with a closed-book guard. I built the backend, the classifier, and the authenticated evaluation API.',
+        'An enterprise knowledge platform where AI interviewer agents capture subject-matter-expert knowledge and a [[confidence-routed classifier|software]] retrieves it from per-subject [[vector stores|software]] with a closed-book guard. __I built the backend, the classifier, and the authenticated evaluation API__.',
       category: 'Software & AI',
       tags: ['LLM Agents', 'RAG', 'FastAPI', 'ChromaDB', 'Python', 'Backend'],
       links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/T-Mobile-Thoth' }],
@@ -710,12 +710,12 @@ export const site: Site = {
       team: '4',
       timeline: '2026',
       stack: 'FastAPI, Anthropic API, ChromaDB, Python',
-      problem: 'Institutional knowledge leaves with the people who hold it; naive RAG hallucinates across subjects.',
+      problem: 'Institutional knowledge leaves with the people who hold it; naive [[RAG|software]] hallucinates across subjects.',
       approach:
-        'Haiku classifier routes by confidence to Sonnet SME agents; per-subject ChromaDB retrieval with a closed-book guard so answers stay cited and leak-proof.',
+        'Haiku classifier routes by confidence to Sonnet SME agents; per-subject [[ChromaDB|software]] retrieval with a closed-book guard so answers stay cited and leak-proof.',
       contribution:
-        'Backend, confidence-routed subject classifier, per-subject retrieval with the closed-book guard, and the /api/v1 benchmark surface.',
-      results: ['Team selected to present to T-Mobile leadership.'],
+        'Backend, [[confidence-routed subject classifier|software]], [[per-subject retrieval|software]] with the closed-book guard, and the /api/v1 benchmark surface.',
+      results: ['Team **selected to present to T-Mobile leadership**.'],
     },
   ],
 
@@ -728,9 +728,9 @@ export const site: Site = {
       start: 'Jun 2026',
       end: 'Sep 2026',
       bullets: [
-        'Designed tactile overlays for a 100-unit production run of a haptic sports device: material selection, surface features and per-sport logo treatment, iterated against feel and durability.',
-        'Built a vibration test bench that produces 3D heat maps of vibration propagation through production hardware; authored PCB packaging procedures and device-validation documentation.',
-        'Assembled production units including 128-motor array soldering; refurbished 8 retired devices into a demo fleet and wrote battery and charger spec sheets with a supplier partner.',
+        'Designed tactile overlays for a **100-unit production run** of a haptic sports device: [[material selection|mech]], surface features and per-sport logo treatment, iterated against feel and durability.',
+        'Built a [[vibration test bench|mech]] that produces 3D heat maps of vibration propagation through production hardware; authored [[PCB|mech]] packaging procedures and device-validation documentation.',
+        'Assembled production units including **128-motor array** soldering; refurbished **8 retired devices** into a demo fleet and wrote battery and charger spec sheets with a supplier partner.',
       ],
       tags: ['Haptics', 'Vibration testing', 'DFM', 'Production assembly', 'Documentation'],
     },
@@ -742,8 +742,8 @@ export const site: Site = {
       start: 'Dec 2025',
       end: 'Present',
       bullets: [
-        'Beta-tested the full robotics lab curriculum (SLAM, LiDAR obstacle avoidance, YOLO detection, sensor fusion, waypoint navigation) on hardware for 70+ graduate students, surfacing integration failures and documentation gaps before the cohort ran.',
-        'Designed custom tooling and fixtures that improved part consistency; support students on FDM/SLA printing, PCB cutting and DFM.',
+        'Beta-tested the full robotics lab curriculum ([[SLAM|autonomy]], LiDAR obstacle avoidance, [[YOLO|perception]] detection, sensor fusion, waypoint navigation) on hardware for **70+ graduate students**, surfacing integration failures and documentation gaps before the cohort ran.',
+        'Designed custom [[tooling and fixtures|mech]] that improved part consistency; support students on FDM/SLA printing, PCB cutting and [[DFM|mech]].',
       ],
       tags: ['ROS 2', 'SLAM', 'LiDAR', 'YOLO', 'FDM/SLA printing', 'Fixturing'],
     },
@@ -755,8 +755,8 @@ export const site: Site = {
       start: 'Summer 2023',
       end: 'Summer 2024',
       bullets: [
-        'Designed a ±10-micron precision fuel injection system for fusion reactor prototypes in SolidWorks with GD&T, validated by thermal-expansion FEA at 200 °C and optimized for 5-axis CNC through design reviews with machine shops.',
-        'Built an Arduino-controlled thermal cycling system holding ±0.5 °C at 250 °C using closed-loop PID and solid-state relays on a custom PCB with hardware safety interlocks.',
+        'Designed a **±10-micron precision** fuel injection system for fusion reactor prototypes in [[SolidWorks with GD&T|mech]], validated by [[thermal-expansion FEA|software]] at 200 °C and optimized for 5-axis CNC through design reviews with machine shops.',
+        'Built an Arduino-controlled thermal cycling system holding **±0.5 °C at 250 °C** using [[closed-loop PID|manip]] and solid-state relays on a [[custom PCB|mech]] with hardware safety interlocks.',
       ],
       tags: ['SolidWorks', 'GD&T', 'Thermal FEA', '5-axis CNC', 'PID', 'PCB design'],
     },
@@ -768,8 +768,8 @@ export const site: Site = {
       start: 'Apr 2024',
       end: 'Aug 2024',
       bullets: [
-        'Fabricated a biomimetic tactile finger with strain-gauge arrays via multi-layer Dragon Skin silicone molding at 6-micron layer precision.',
-        'Achieved 2-micron repeatability and 0.1 N force resolution through iterative FEA and calibrated strain-to-force signal processing.',
+        'Fabricated a biomimetic tactile finger with [[strain-gauge arrays|perception]] via multi-layer Dragon Skin [[silicone molding|mech]] at **6-micron layer precision**.',
+        'Achieved **2-micron repeatability** and **0.1 N force resolution** through iterative [[FEA|software]] and calibrated strain-to-force signal processing.',
       ],
       tags: ['Biomimicry', 'Tactile sensing', 'Silicone molding', 'FEA', 'Signal processing'],
     },

@@ -6,6 +6,8 @@ import { url } from '../../lib/url';
 import Media from '../../components/Media.astro';
 import StatTiles from '../../components/StatTiles.astro';
 import Icon from '../../components/Icon.astro';
+import RichText from '../../components/RichText.astro';
+import { plainText } from '../../lib/rich';
 import { Image } from 'astro:assets';
 import { asset } from '../../lib/covers';
 
@@ -54,14 +56,14 @@ const gallerySizes = '(min-width: 901px) calc(36vw - 48px), (min-width: 641px) c
 const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'play', external: 'external' } as const;
 ---
 
-<BaseLayout title={project.title} description={project.summary} headline={site.headline}>
+<BaseLayout title={project.title} description={plainText(project.summary)} headline={site.headline}>
   <StatTiles slot="sidebar" stats={project.stats} category={project.category} />
 
   <article class="project">
     <header class="project__head" data-reveal data-build="text">
       <p class="label">{project.eyebrow}</p>
       <h2 class="project__title">{project.title}</h2>
-      <p class="project__summary muted">{project.summary}</p>
+      <p class="project__summary muted"><RichText text={project.summary} /></p>
 
       {
         project.links.length > 0 && (
@@ -117,7 +119,7 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
         blocks.map((b) => (
           <section class="meta project__block" aria-label={b.label} data-reveal data-build="text">
             <h3 class="label">{b.label}</h3>
-            <p class="project__body">{b.body}</p>
+            <p class="project__body"><RichText text={b.body} /></p>
           </section>
         ))
       }
@@ -128,7 +130,7 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
             <h3 class="label">Results</h3>
             <ul class="bullets">
               {project.results.map((r) => (
-                <li>{r}</li>
+                <li><RichText text={r} /></li>
               ))}
             </ul>
           </section>

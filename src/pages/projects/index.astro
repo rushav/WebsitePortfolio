@@ -4,6 +4,7 @@ import { site, categories } from '../../content/site';
 import { catKey } from '../../lib/category';
 import ProjectCard from '../../components/ProjectCard.astro';
 import Section from '../../components/Section.astro';
+import RichText from '../../components/RichText.astro';
 
 /* Only categories that at least one project uses (primary or secondary). */
 const used = new Set(site.projects.flatMap((p) => [p.category, p.secondaryCategory]).filter(Boolean));
@@ -12,6 +13,8 @@ const filters = categories.filter((c) => used.has(c));
 
 <BaseLayout title="Projects" headline={site.headline}>
   <Section id="projects" title="Projects" empty={site.projects.length === 0}>
+    {/* Key to the emphasis in the copy, drawn in the real styles (src/lib/rich.ts). */}
+    <p class="legend mono muted"><RichText text="[[colored|autonomy]] = skill · **bold** = result · __underlined__ = my role" /></p>
     {
       filters.length > 0 && (
         <div class="filter" role="group" aria-label="Filter by category">
@@ -44,6 +47,11 @@ const filters = categories.filter((c) => used.has(c));
 </BaseLayout>
 
 <style>
+  .legend {
+    font-size: var(--fs-label);
+    margin-bottom: var(--sp-2);
+  }
+
   .filter {
     display: flex;
     flex-wrap: wrap;

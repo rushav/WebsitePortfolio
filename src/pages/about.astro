@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../content/site';
 import AboutPhotos from '../components/AboutPhotos.astro';
 import CtaBand from '../components/CtaBand.astro';
+import RichText from '../components/RichText.astro';
 ---
 
 <BaseLayout title="About" headline={site.aboutHeadline}>
@@ -20,7 +21,7 @@ import CtaBand from '../components/CtaBand.astro';
         <div class="about__prose">
           {site.about.paragraphs.map((p) => (
             <p data-build="text">
-              <strong class="about__lead">{p.lead}</strong> <span class="muted">{p.body}</span>
+              <strong class="about__lead"><RichText text={p.lead} /></strong> <span class="muted"><RichText text={p.body} /></span>
             </p>
           ))}
         </div>

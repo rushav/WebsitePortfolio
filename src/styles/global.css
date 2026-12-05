@@ -5,6 +5,7 @@
 @import "@fontsource/inter/latin-600.css";
 @import "@fontsource/jetbrains-mono/latin-400.css";
 @import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-600.css"; /* metric numbers (.rt-num); fetched only when one is on screen */
 @import "./tokens.css";
 
 /* Metric-matched fallbacks so the swap from system font to web font does
@@ -788,4 +789,47 @@ html.is-building.enter .avail__dot::after {
     opacity: 1 !important;
     animation: none !important;
   }
+}
+
+/* ---- Scannable emphasis (src/components/RichText.astro, src/lib/rich.ts) ----
+   Each mark is told apart by more than colour: skills are tinted AND
+   underlined, results are semibold with mono numbers, my role gets the accent
+   underline. All tints are ≥ 8:1 on --bg-frame in both themes. */
+.rt-skill {
+  --rt-hue: var(--text);
+  font-weight: 500;
+  color: var(--rt-hue);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, var(--rt-hue) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--t-fast) ease-out;
+}
+
+.rt-skill:hover {
+  text-decoration-color: var(--rt-hue);
+}
+
+.rt-skill--autonomy { --rt-hue: var(--cat-autonomy-text); }
+.rt-skill--manip { --rt-hue: var(--cat-manip-text); }
+.rt-skill--perception { --rt-hue: var(--cat-perception-text); }
+.rt-skill--mech { --rt-hue: var(--cat-mech-text); }
+.rt-skill--software { --rt-hue: var(--cat-software-text); }
+
+.rt-metric {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rt-num {
+  font-family: var(--font-mono);
+  font-size: 0.92em; /* mono runs large next to Inter */
+  letter-spacing: -0.01em;
+}
+
+.rt-own {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
 }

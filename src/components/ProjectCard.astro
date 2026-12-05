@@ -12,6 +12,7 @@ import { url } from '../lib/url';
 import { catKey } from '../lib/category';
 import Media from './Media.astro';
 import Icon from './Icon.astro';
+import RichText from './RichText.astro';
 
 interface Props {
   project: Project;
@@ -86,7 +87,7 @@ const sizes =
         </p>
       )
     }
-    <p class="pc__desc muted">{project.description}</p>
+    <p class="pc__desc muted"><RichText text={project.description} /></p>
 
     {
       project.tags.length > 0 && (

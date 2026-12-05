@@ -5,6 +5,7 @@ import ThemeToggle from './ThemeToggle.astro';
 import Monogram from './Monogram.astro';
 import SocialRow from './SocialRow.astro';
 import Icon from './Icon.astro';
+import RichText from './RichText.astro';
 
 interface Props {
   headline: string[];
@@ -58,7 +59,7 @@ const pathname = Astro.url.pathname;
           <p class="identity__title muted">{site.title}</p>
         </div>
       </div>
-      <p class="identity__desc muted">{site.descriptor}</p>
+      <p class="identity__desc muted"><RichText text={site.descriptor} /></p>
     </div>
   </div>
 </aside>

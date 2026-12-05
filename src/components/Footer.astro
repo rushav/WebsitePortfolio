@@ -2,6 +2,7 @@
 import { site } from '../content/site';
 import SocialRow from './SocialRow.astro';
 import Monogram from './Monogram.astro';
+import RichText from './RichText.astro';
 
 const year = new Date().getFullYear();
 ---
@@ -16,7 +17,7 @@ const year = new Date().getFullYear();
         <p class="footer__title muted">{site.title}</p>
       </div>
     </div>
-    <p class="footer__desc muted">{site.descriptor}</p>
+    <p class="footer__desc muted"><RichText text={site.descriptor} /></p>
   </div>
 
   <div class="footer__row">

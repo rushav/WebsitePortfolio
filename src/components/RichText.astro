@@ -1,0 +1,14 @@
+---
+/**
+ * Renders site.ts copy written in the inline emphasis syntax (src/lib/rich.ts)
+ * as escaped text plus <span>/<strong> marks. Styles: .rt-* in global.css.
+ * Kept on one line below so no stray whitespace lands around the text.
+ */
+import { parseRich, splitNumbers } from '../lib/rich';
+
+interface Props {
+  text: string;
+}
+const tokens = parseRich(Astro.props.text);
+---
+{tokens.map((t) => t.kind === 'text' ? t.text : t.kind === 'skill' ? <span class={`rt-skill rt-skill--${t.cat}`}>{t.text}</span> : t.kind === 'own' ? <span class="rt-own">{t.text}</span> : <strong class="rt-metric">{splitNumbers(t.text).map((p) => (p.num ? <span class="rt-num">{p.text}</span> : p.text))}</strong>)}

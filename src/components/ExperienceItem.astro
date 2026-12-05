@@ -1,6 +1,7 @@
 ---
 import type { Experience } from '../content/site';
 import { catKey } from '../lib/category';
+import RichText from './RichText.astro';
 
 interface Props {
   item: Experience;
@@ -27,7 +28,7 @@ const { item } = Astro.props;
     item.bullets.length > 0 && (
       <ul class="bullets xp__bullets">
         {item.bullets.map((b) => (
-          <li>{b}</li>
+          <li><RichText text={b} /></li>
         ))}
       </ul>
     )
