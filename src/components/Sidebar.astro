@@ -144,6 +144,16 @@ const pathname = Astro.url.pathname;
     display: none;
   }
 
+  /* Home only: the lab photo takes the free space between headline and
+     identity and sits centred in it (src/components/SidebarPhoto.astro). */
+  .sidebar__extra:has(> :global([data-side-photo])) {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
   /* ---- Identity ---- */
   .identity {
     display: grid;

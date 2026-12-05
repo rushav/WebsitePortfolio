@@ -51,6 +51,7 @@ const WORK_SPEED = 1400; // px/s: a courier sprint, not the ambient drift
 const WORK_FORCE = 9000;
 const FLY_IN_S = 0.25; // the flocks arrive before anyone is dispatched
 const SECTION_BUDGET_MS = 900;
+const AFTER_EXTRA_MS = 450; // data-build-after: time to draw once the target has started
 
 let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
@@ -148,8 +149,21 @@ function enqueue(els: HTMLElement[], deadline: number, first: boolean) {
     // Opt-in (data-build-step="ms" on the group): each chained target gets that
     // much more time than the one before, so a long sequence keeps drawing in
     // order instead of every remaining item fading in together at the deadline.
-    const extra = group ? step * (Number(group.dataset.buildStep) || 0) : 0;
-    const j = makeJob(el, deadline + extra, first, chained ? prev : null);
+    let extra = group ? step * (Number(group.dataset.buildStep) || 0) : 0;
+    let gate: Job | null = chained ? prev : null;
+    // Opt-in (data-build-after="selector"): start only once the last build
+    // target inside that element has begun drawing, with time to finish.
+    const after = el.dataset.buildAfter;
+    if (after) {
+      const targets = document.querySelector(after)?.querySelectorAll<HTMLElement>('[data-build]');
+      const last = targets && targets[targets.length - 1];
+      const lastJob = last && (queue.find((q) => q.el === last) ?? active.find((q) => q.el === last));
+      if (lastJob) {
+        gate = lastJob;
+        extra = Math.max(extra, lastJob.deadline - deadline + AFTER_EXTRA_MS);
+      }
+    }
+    const j = makeJob(el, deadline + extra, first, gate);
     if (j.r.w <= 0 || j.r.h <= 0) {
       showNow(el); // display:none or collapsed: nothing to draw around
       continue;

@@ -11,12 +11,16 @@ import SkillsGrid from '../components/SkillsGrid.astro';
 import IconChipRow from '../components/IconChipRow.astro';
 import PubItem from '../components/PubItem.astro';
 import CtaBand from '../components/CtaBand.astro';
+import SidebarPhoto from '../components/SidebarPhoto.astro';
 
 const featured = featuredProjects();
 const rest = site.projects.filter((p) => !featured.includes(p));
 ---
 
 <BaseLayout title="Home" headline={site.headline}>
+  {/* Home only: the lab photo between the headline and the identity block. */}
+  <SidebarPhoto slot="sidebar" />
+
   <AvailabilityStrip from={site.availability.from} location={site.availability.location} />
 
   <Section

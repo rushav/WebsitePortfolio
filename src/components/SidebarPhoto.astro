@@ -1,0 +1,89 @@
+---
+/**
+ * Home-page sidebar photo: the candid lab shot (the same file as the About
+ * inset, public/about/lab.webp), matted and tilted like the About inset, linking to
+ * the VESPR project. Rendered into the sidebar's slot by src/pages/index.astro
+ * only; Sidebar.astro lets the slot grow so the photo centres in the gap
+ * between the headline and the identity block.
+ *
+ * Fit: the image's height is the smaller of its natural 4:5 height at the
+ * column width (capped at 300px wide) and what the viewport has left after
+ * the rest of the sidebar, so the sticky sidebar never overflows. Hidden on
+ * viewports under 800px tall (it would be under ~120px tall there) and when
+ * the sidebar collapses (≤900px wide).
+ */
+import { site } from '../content/site';
+import { url } from '../lib/url';
+
+const { inset } = site.about;
+---
+
+{/* data-build-after: the agents build this right after the headline's last line. data-perch: they can land on its top edge. */}
+<figure class="sp" data-side-photo data-build="img 4:5" data-build-after=".headline" data-perch>
+  <a class="sp__card" href={url('/projects/vespr/')} aria-label={`${inset.alt}: open the VESPR project`}>
+    <img class="sp__img" src={url(inset.src)} width="723" height="964" alt={inset.alt} loading="eager" decoding="async" />
+  </a>
+  <figcaption class="sp__label">{inset.label}</figcaption>
+</figure>
+
+<style>
+  .sp {
+    /* Container for cqi: the image is sized from the sidebar column's width. */
+    container-type: inline-size;
+    width: 100%;
+    margin: 0;
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  .sp__card {
+    display: block;
+    transform: rotate(-2deg);
+    border: 6px solid var(--bg-frame);
+    border-radius: var(--r-card);
+    background: var(--bg-frame);
+    box-shadow:
+      0 1px 2px rgba(17, 17, 17, 0.06),
+      0 14px 32px -14px rgba(17, 17, 17, 0.28);
+    transition: transform 400ms var(--ease-hover);
+  }
+
+  .sp__img {
+    display: block;
+    /* Natural height at min(column, 300px) wide (minus the 12px of mat), or
+       the viewport's leftover height, whichever is smaller; width follows
+       from 4:5. 680px ≈ frame offset (~75) + the rest of the sidebar (~535 at
+       a 280px sidebar) + this figure's gap, mat and caption (~70), measured.
+       300px wide is well under the 723px source, so never upscaled. */
+    height: min(calc((min(100cqi, 300px) - 12px) * 1.25), calc(100svh - 680px));
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 40% 35%; /* face, hands and the claw */
+    border-radius: calc(var(--r-card) - 6px);
+  }
+
+  .sp__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .sp__card:hover,
+    .sp__card:focus-visible {
+      transform: rotate(0deg);
+    }
+  }
+
+  /* Too short to fit without crowding, or sidebar collapsed into a header. */
+  @media (max-height: 799px), (max-width: 900px) {
+    .sp {
+      display: none;
+    }
+  }
+</style>
