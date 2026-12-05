@@ -83,6 +83,7 @@ const fullTitle = `${title} · ${site.name}`;
       <slot />
     </Frame>
     <script>
+      import '../scripts/nav-guard'; // first: must be listening before any client-side navigation
       import '../scripts/theme';
       import '../scripts/nav';
       import '../scripts/build'; // before reveal: it marks which elements the agents build
