@@ -16,11 +16,9 @@ interface Props {
   description?: string;
   /** Sidebar headline lines (3 on most pages, 2 on About). */
   headline: string[];
-  /** Enable the avatar slot in the sidebar identity block (About only). */
-  showAvatar?: boolean;
 }
 
-const { title, description = site.seo.description, headline, showAvatar = false } = Astro.props;
+const { title, description = site.seo.description, headline } = Astro.props;
 const fullTitle = `${title} · ${site.name}`;
 ---
 
@@ -80,7 +78,7 @@ const fullTitle = `${title} · ${site.name}`;
     <a class="skip-link" href="#main">Skip to content</a>
     {/* Ambient flock (src/scripts/flock.ts). Persisted across page navigations so the agents keep flying. */}
     <canvas class="flock" data-flock aria-hidden="true" transition:persist transition:name="flock" transition:animate="none"></canvas>
-    <Frame headline={headline} showAvatar={showAvatar}>
+    <Frame headline={headline}>
       <slot name="sidebar" slot="sidebar" />
       <slot />
     </Frame>

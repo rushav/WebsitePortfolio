@@ -267,8 +267,6 @@ export interface Site {
     photo: AboutImage & { srcSmall: string };
     /** Smaller 3:4 candid that overlaps the portrait's bottom-right corner. */
     inset: AboutImage & { label: string };
-    /** Square face crop for the sidebar on /about (path under public/). */
-    avatar: string;
     paragraphs: AboutParagraph[];
   };
   projects: Project[];
@@ -325,7 +323,6 @@ export const site: Site = {
       alt: 'Rushav wiring the VESPR perching drone in the GIX flight cage',
       label: 'In the lab · Wiring VESPR',
     },
-    avatar: '/about/avatar.webp',
     paragraphs: [
       {
         lead: "I'm a robotics engineer with a mechanical engineering foundation, finishing my master's in robotics at the University of Washington's Global Innovation Exchange.",

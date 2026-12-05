@@ -25,7 +25,7 @@ const { photo, inset } = site.about;
         class="ap__portrait"
         src={url(photo.src)}
         srcset={`${url(photo.srcSmall)} 800w, ${url(photo.src)} 1200w`}
-        sizes="(min-width: 901px) calc((72vw - 96px) * 0.6), (min-width: 768px) calc(60vw - 40px), calc(100vw - 64px)"
+        sizes="(min-width: 1200px) calc((72vw - 96px) * 0.45 * 0.78), (min-width: 901px) 456px, (min-width: 768px) calc(60vw - 40px), calc(100vw - 64px)"
         width="1200"
         height="1500"
         alt={photo.alt}
@@ -57,7 +57,7 @@ const { photo, inset } = site.about;
     /* Capped so the 4:5 portrait fits a laptop viewport; margin % is of the parent, hence the min(). */
     width: 100%;
     max-width: 760px;
-    margin: 0 0 calc(min(100%, 760px) * 0.08 + 2.5rem);
+    margin: 0 0 calc(min(100%, 760px) * 0.08 + 3.5rem);
   }
 
   .ap__main {
@@ -121,7 +121,8 @@ const { photo, inset } = site.about;
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
     color: var(--text-muted);
-    white-space: nowrap;
+    /* Wraps (balanced) rather than ever running past the inset into the bio column. */
+    text-wrap: balance;
   }
 
   /* ---- Motion ---- */
@@ -159,6 +160,22 @@ const { photo, inset } = site.about;
     }
   }
 
+  /* ---- ≥1200px: the collage sits in a ~45% column beside the bio. Larger
+     portrait share so it isn't tiny; everything still fits the column:
+     portrait 78%, inset 40% of it (31.2%) starting 15% of the portrait's
+     width before its right edge (66.3%), so the inset ends at 97.5%. Inset
+     bottom ≈ 108% of the column width below the top, so the margin covers
+     the overhang and the caption. ---- */
+  @media (min-width: 1200px) {
+    .ap {
+      --portrait: 78%;
+      --inset-w: 31.2%;
+      --inset-left: 66.3%;
+      max-width: none;
+      margin-bottom: calc(11% + 3.5rem);
+    }
+  }
+
   /* ---- Mobile: portrait full width, inset at ~45% still overlapping the corner ---- */
   @media (max-width: 767px) {
     .ap {
@@ -166,16 +183,12 @@ const { photo, inset } = site.about;
       --inset-w: 45%;
       --inset-left: auto;
       --inset-top: 66%;
-      margin-bottom: calc(18% + 2.5rem);
+      margin-bottom: calc(18% + 3.5rem);
     }
 
     .ap__inset {
       left: auto;
       right: 4%;
-    }
-
-    .ap__label {
-      white-space: normal;
     }
   }
 </style>

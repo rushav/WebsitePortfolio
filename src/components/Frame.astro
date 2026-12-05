@@ -10,15 +10,14 @@ import Footer from './Footer.astro';
 
 interface Props {
   headline: string[];
-  showAvatar?: boolean;
 }
 
-const { headline, showAvatar = false } = Astro.props;
+const { headline } = Astro.props;
 ---
 
 <div class="frame">
   <div class="frame__grid">
-    <Sidebar headline={headline} showAvatar={showAvatar}>
+    <Sidebar headline={headline}>
       <slot name="sidebar" />
     </Sidebar>
     <main id="main" class="frame__main" tabindex="-1">

@@ -140,9 +140,16 @@ function makeJob(el: HTMLElement, deadline: number, first: boolean, prev: Job | 
 function enqueue(els: HTMLElement[], deadline: number, first: boolean) {
   let prev: Job | null = null;
   let prevGroup: Element | null = null;
+  let step = 0; // position in the current chained group
   for (const el of els) {
-    const group = el.closest('[data-build-group]');
-    const j = makeJob(el, deadline, first, group && group === prevGroup ? prev : null);
+    const group = el.closest<HTMLElement>('[data-build-group]');
+    const chained = !!group && group === prevGroup;
+    step = chained ? step + 1 : 0;
+    // Opt-in (data-build-step="ms" on the group): each chained target gets that
+    // much more time than the one before, so a long sequence keeps drawing in
+    // order instead of every remaining item fading in together at the deadline.
+    const extra = group ? step * (Number(group.dataset.buildStep) || 0) : 0;
+    const j = makeJob(el, deadline + extra, first, chained ? prev : null);
     if (j.r.w <= 0 || j.r.h <= 0) {
       showNow(el); // display:none or collapsed: nothing to draw around
       continue;

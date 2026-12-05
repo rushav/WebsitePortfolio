@@ -8,11 +8,9 @@ import Icon from './Icon.astro';
 
 interface Props {
   headline: string[];
-  /** Off everywhere except /about. */
-  showAvatar?: boolean;
 }
 
-const { headline, showAvatar = false } = Astro.props;
+const { headline } = Astro.props;
 const pathname = Astro.url.pathname;
 ---
 
@@ -54,13 +52,7 @@ const pathname = Astro.url.pathname;
     <div class="identity" data-build="identity">
       <SocialRow socials={site.socials} />
       <div class="identity__row">
-        {
-          showAvatar ? (
-            <img class="identity__avatar" src={url(site.about.avatar)} width="40" height="40" alt="" decoding="async" />
-          ) : (
-            <Monogram initials={site.initials} />
-          )
-        }
+        <Monogram initials={site.initials} />
         <div class="identity__text">
           <p class="identity__name">{site.name}</p>
           <p class="identity__title muted">{site.title}</p>
@@ -164,16 +156,6 @@ const pathname = Astro.url.pathname;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-
-  /* Face crop of the studio portrait; /about only (the home page keeps the monogram). */
-  .identity__avatar {
-    width: 40px;
-    height: 40px;
-    flex: none;
-    border-radius: 10px;
-    object-fit: cover;
-    background: var(--surface);
   }
 
   .identity__name {
