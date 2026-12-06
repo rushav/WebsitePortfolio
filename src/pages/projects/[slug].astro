@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { site } from '../../content/site';
+import { site, publishedResults } from '../../content/site';
 import type { Project } from '../../content/site';
 import { url } from '../../lib/url';
 import Media from '../../components/Media.astro';
@@ -43,6 +43,9 @@ const blocks = [
   { label: 'My contribution', body: project.contribution },
 ];
 
+/* Unfilled takeaways (still holding `___` blanks) are left out until they are written. */
+const results = publishedResults(project);
+
 const videos = project.media.videos ?? [];
 /* Columns sized by aspect ratio so side-by-side videos share one height and neither is cropped. */
 const videoCols = videos.map((v) => `${(v.width / v.height).toFixed(4)}fr`).join(' ');
@@ -56,7 +59,7 @@ const gallerySizes = '(min-width: 901px) calc(36vw - 48px), (min-width: 641px) c
 const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'play', external: 'external' } as const;
 ---
 
-<BaseLayout title={project.title} description={plainText(project.summary)} headline={site.headline}>
+<BaseLayout title={project.title.split(' — ')[0]} description={plainText(project.summary)}>
   <StatTiles slot="sidebar" stats={project.stats} category={project.category} />
 
   <article class="project">
@@ -125,11 +128,11 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
       }
 
       {
-        project.results.length > 0 && (
+        results.length > 0 && (
           <section class="meta project__block" aria-label="Results" data-reveal data-build="text">
             <h3 class="label">Results</h3>
             <ul class="bullets">
-              {project.results.map((r) => (
+              {results.map((r) => (
                 <li><RichText text={r} /></li>
               ))}
             </ul>

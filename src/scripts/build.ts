@@ -81,12 +81,12 @@ const mobile = () => window.innerWidth < 768;
 
 function kindOf(label: string): Kind {
   if (label.startsWith('img')) return 'img';
-  if (/^(h1|h2|text|p|status|meta)$/.test(label)) return 'text';
+  if (/^(h1|h2|subtitle|text|p|status|meta)$/.test(label)) return 'text';
   return 'box';
 }
 
 function isHome() {
-  const first = document.querySelector<HTMLAnchorElement>('.nav__link');
+  const first = document.querySelector<HTMLAnchorElement>('[data-home]');
   const home = first ? new URL(first.href, location.href).pathname.replace(/\/+$/, '') : '';
   return location.pathname.replace(/\/+$/, '') === home;
 }
@@ -634,7 +634,7 @@ export function initBuild() {
   const later: HTMLElement[] = [];
   for (const el of all) {
     const label = el.dataset.build || 'box';
-    const eligible = !small || /^(h1|card|img)/.test(label);
+    const eligible = !small || /^(h1|subtitle|card|img)/.test(label);
     const r = el.getBoundingClientRect();
     const inView = r.top < vhNow && r.bottom > 0;
     if (!eligible) showNow(el);

@@ -1,23 +1,19 @@
 ---
 /**
- * The rounded white frame + two-column grid.
+ * The rounded white frame: sticky full-width header, then the two-column grid.
  * Desktop: sticky sidebar (left) + scrolling content (right).
- * Below 900px: sidebar collapses to a top header (nav + headline) and the
- * identity block moves into the footer.
+ * Below 900px: the sidebar stacks above the content (name, title, intro) and
+ * the social icons move into the footer.
  */
+import Header from './Header.astro';
 import Sidebar from './Sidebar.astro';
 import Footer from './Footer.astro';
-
-interface Props {
-  headline: string[];
-}
-
-const { headline } = Astro.props;
 ---
 
 <div class="frame">
+  <Header />
   <div class="frame__grid">
-    <Sidebar headline={headline}>
+    <Sidebar>
       <slot name="sidebar" />
     </Sidebar>
     <main id="main" class="frame__main" tabindex="-1">

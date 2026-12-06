@@ -4,6 +4,7 @@
  * is persisted across view transitions, so the pill has somewhere to slide
  * from). Active state is recomputed here from `location.pathname` because the
  * persisted markup still shows the previous page's state.
+ * In-page anchors (About → /#about, `data-anchor`) never take the pill.
  */
 let pill: HTMLElement | null = null;
 
@@ -14,9 +15,9 @@ function activeLink(links: HTMLAnchorElement[]) {
   let best: HTMLAnchorElement | null = null;
   let bestLen = -1;
   for (const a of links) {
+    if (a.hasAttribute('data-anchor')) continue;
     const target = strip(new URL(a.href, location.href).pathname);
-    const home = a === links[0];
-    const hit = home ? here === target : here === target || here.startsWith(`${target}/`);
+    const hit = here === target || here.startsWith(`${target}/`);
     if (hit && target.length > bestLen) {
       best = a;
       bestLen = target.length;

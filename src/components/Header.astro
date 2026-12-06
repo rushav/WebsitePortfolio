@@ -1,0 +1,170 @@
+---
+/**
+ * Sticky header across the top of the frame:
+ *   "Rushav Dash" wordmark (home) · Projects · About · [Contact] [Resume] · theme toggle
+ * Contact is a mailto: link (analytics.ts logs it as `email_click`); it is a
+ * pill beside Resume on desktop and stays in the header on mobile, never in a
+ * menu. Under 640px the row wraps: wordmark + actions on top, links below.
+ * Persisted across page navigations so the active pill can slide (src/scripts/nav.ts).
+ */
+import { site } from '../content/site';
+import { url, isActive } from '../lib/url';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+const email = site.socials.find((s) => s.kind === 'mail')?.href ?? site.cta.button.href;
+---
+
+<header class="hdr">
+  <nav class="nav" aria-label="Primary" transition:persist transition:name="nav" transition:animate="none" data-build="nav">
+    <a class="hdr__mark" href={url('/')} data-home>{site.name}</a>
+
+    <ul class="nav__list" data-nav-list>
+      {
+        site.nav.map((item) => {
+          const anchor = item.href.includes('#');
+          const active = !anchor && isActive(pathname, item.href);
+          return (
+            <li>
+              <a
+                class:list={['nav__link', { 'is-active': active }]}
+                href={url(item.href)}
+                aria-current={active ? 'page' : undefined}
+                data-anchor={anchor ? '' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="nav__actions">
+      <a class="btn btn--surface nav__contact" href={email}>
+        <Icon name="mail" size={14} />
+        Contact
+      </a>
+      <a class="btn btn--accent nav__resume" href={url(site.resumeHref)} target="_blank" rel="noopener">
+        Resume
+        <Icon name="arrow-up-right" size={14} />
+      </a>
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>
+
+<style>
+  /* Spans the frame's full inner width (the negative margin cancels the
+     frame padding) and sticks to the top of the viewport while scrolling. */
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: calc(var(--frame-pad) * -1) calc(var(--frame-pad) * -1) var(--sp-4);
+    padding: 0 var(--frame-pad);
+    border-radius: var(--r-frame) var(--r-frame) 0 0;
+    background: color-mix(in srgb, var(--bg-frame) 94%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--border);
+    transition:
+      background-color var(--t-base) ease-out,
+      border-color var(--t-base) ease-out;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    min-height: var(--header-h);
+  }
+
+  .hdr__mark {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: var(--ls-tight);
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .nav__list {
+    position: relative; /* the sliding pill is positioned against this */
+    display: flex;
+    gap: 0.125rem;
+  }
+
+  .nav__link {
+    display: inline-block;
+    padding: 0.3rem 0.5rem;
+    border-radius: var(--r-chip);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition:
+      background-color var(--t-fast) ease-out,
+      color var(--t-fast) ease-out;
+  }
+
+  .nav__link:hover {
+    color: var(--text);
+  }
+
+  .nav__link.is-active {
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-left: auto;
+  }
+
+  .nav__contact,
+  .nav__resume {
+    padding: 0.35rem 0.75rem;
+  }
+
+  /* Phones: wordmark + actions on the first row, links on the second.
+     Contact becomes a plain text link and the button icons drop, so the
+     first row fits at 360px. */
+  @media (max-width: 640px) {
+    .nav {
+      flex-wrap: wrap;
+      gap: 0 0.5rem;
+      padding: 0.5rem 0 0.375rem;
+      min-height: 0;
+    }
+
+    .nav__list {
+      order: 3;
+      flex-basis: 100%;
+      margin-left: -0.5rem;
+    }
+
+    .nav__actions {
+      gap: 0.125rem;
+    }
+
+    .nav__contact :global(svg),
+    .nav__resume :global(svg) {
+      display: none;
+    }
+
+    .nav__contact {
+      background: transparent;
+      padding: 0.3rem 0.5rem;
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 3px;
+    }
+
+    .nav__resume {
+      padding: 0.3rem 0.75rem;
+    }
+  }
+</style>

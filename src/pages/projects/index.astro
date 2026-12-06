@@ -11,7 +11,7 @@ const used = new Set(site.projects.flatMap((p) => [p.category, p.secondaryCatego
 const filters = categories.filter((c) => used.has(c));
 ---
 
-<BaseLayout title="Projects" headline={site.headline}>
+<BaseLayout title="Projects">
   <Section id="projects" title="Projects" empty={site.projects.length === 0}>
     {/* Key to the emphasis in the copy, drawn in the real styles (src/lib/rich.ts). */}
     <p class="legend mono muted"><RichText text="[[colored|autonomy]] = skill · **bold** = result · __underlined__ = my role" /></p>

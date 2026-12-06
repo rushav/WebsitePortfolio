@@ -1,65 +1,32 @@
 ---
+/**
+ * Desktop: sticky left column. The name leads (the page's h1), then the
+ * title and a one-line intro; the RD monogram and social icons sit at the
+ * bottom. Below 900px it collapses into the top of the page and the identity
+ * block is hidden (the footer carries the social icons).
+ * The nav lives in the full-width header (src/components/Header.astro).
+ */
 import { site } from '../content/site';
-import { url, isActive } from '../lib/url';
-import ThemeToggle from './ThemeToggle.astro';
 import Monogram from './Monogram.astro';
 import SocialRow from './SocialRow.astro';
-import Icon from './Icon.astro';
-import RichText from './RichText.astro';
-
-interface Props {
-  headline: string[];
-}
-
-const { headline } = Astro.props;
-const pathname = Astro.url.pathname;
 ---
 
 <aside class="sidebar">
   <div class="sidebar__sticky">
-    {/* Persisted across page navigations so the active pill can slide (src/scripts/nav.ts). */}
-    <nav class="nav" aria-label="Primary" transition:persist transition:name="nav" transition:animate="none" data-build="nav">
-      <ul class="nav__list" data-nav-list>
-        {
-          site.nav.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
-              <li>
-                <a class:list={['nav__link', { 'is-active': active }]} href={url(item.href)} aria-current={active ? 'page' : undefined}>
-                  {item.label}
-                </a>
-              </li>
-            );
-          })
-        }
-      </ul>
-      <div class="nav__actions">
-        <a class="btn btn--accent nav__resume" href={url(site.resumeHref)} target="_blank" rel="noopener">
-          Resume
-          <Icon name="arrow-up-right" size={14} />
-        </a>
-        <ThemeToggle />
-      </div>
-    </nav>
-
-    <h1 class="headline" data-build-group>
-      {headline.map((line, i) => <span class="headline__line" data-line={i + 1} style={`--i:${i}`} data-build="h1">{line}</span>)}
-    </h1>
+    {/* Build targets, in order: name (h1), title (subtitle), intro (p). */}
+    <div class="headline" data-build-group>
+      <h1 class="headline__name headline__line" style="--i:0" data-build="h1">{site.name}</h1>
+      <p class="headline__title headline__line" style="--i:1" data-build="subtitle">{site.title}</p>
+      <p class="headline__intro headline__line" style="--i:2" data-build="p">{site.intro}</p>
+    </div>
 
     <div class="sidebar__extra">
       <slot />
     </div>
 
     <div class="identity" data-build="identity">
+      <Monogram initials={site.initials} />
       <SocialRow socials={site.socials} />
-      <div class="identity__row">
-        <Monogram initials={site.initials} />
-        <div class="identity__text">
-          <p class="identity__name">{site.name}</p>
-          <p class="identity__title muted">{site.title}</p>
-        </div>
-      </div>
-      <p class="identity__desc muted"><RichText text={site.descriptor} /></p>
     </div>
   </div>
 </aside>
@@ -71,118 +38,64 @@ const pathname = Astro.url.pathname;
 
   .sidebar__sticky {
     position: sticky;
-    top: var(--frame-pad);
+    /* Sits just under the sticky header; fills the rest of the viewport so the identity block rests at the bottom. */
+    top: calc(var(--header-h) + var(--sp-4));
     display: flex;
     flex-direction: column;
     gap: var(--sp-4);
-    min-height: calc(100vh - (var(--frame-pad) * 2) - (var(--page-gutter) * 2));
+    min-height: calc(100vh - var(--header-h) - var(--sp-4) - var(--frame-pad));
   }
 
-  /* ---- Nav ---- */
-  .nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 0.75rem;
-  }
-
-  .nav__list {
-    position: relative; /* the sliding pill is positioned against this */
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.125rem;
-    margin-left: -0.5rem; /* optical: align first label with the left edge */
-  }
-
-  .nav__link {
-    display: inline-block;
-    padding: 0.3rem 0.5rem;
-    border-radius: var(--r-chip);
-    font-size: var(--fs-small);
-    font-weight: 500;
-    color: var(--text-muted);
-    transition:
-      background-color var(--t-fast) ease-out,
-      color var(--t-fast) ease-out;
-  }
-
-  .nav__link:hover {
-    color: var(--text);
-  }
-
-  .nav__link.is-active {
-    background: var(--surface);
-    color: var(--text);
-  }
-
-  .nav__actions {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-  }
-
-  .nav__resume {
-    padding: 0.35rem 0.75rem;
-  }
-
-  /* ---- Headline ---- */
+  /* ---- Headline: name, title, intro ---- */
   .headline {
-    /* Scales down with the sidebar (min 260px) so "Bio-inspired," keeps to one
-       line instead of breaking at its hyphen; 52px from a ~312px sidebar up. */
-    font-size: min(var(--fs-display), calc(var(--sidebar-w) / 6));
-    font-weight: 500;
-    letter-spacing: var(--ls-display);
-    line-height: 1.05;
-    text-wrap: balance;
+    display: grid;
+    gap: 0.75rem;
   }
 
   .headline__line {
     display: block;
   }
 
+  /* The largest text on the page. Sized from the sidebar width so
+     "Rushav Dash" stays on one line down to the 260px minimum. */
+  .headline__name {
+    font-size: min(var(--fs-display), calc(var(--sidebar-w) / 6.4));
+    font-weight: 500;
+    letter-spacing: var(--ls-display);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .headline__title {
+    /* 20px; a little smaller on the narrowest sidebars so it stays on one line. */
+    font-size: min(1.25rem, calc(var(--sidebar-w) / 16.5));
+    font-weight: 500;
+    letter-spacing: var(--ls-tight);
+    line-height: 1.3;
+    color: var(--text-muted);
+  }
+
+  .headline__intro {
+    max-width: 38ch;
+    margin-top: 0.25rem;
+    line-height: 1.6;
+  }
+
   .sidebar__extra:empty {
     display: none;
   }
 
-  /* Home only: the lab photo takes the free space between headline and
-     identity and sits centred in it (src/components/SidebarPhoto.astro). */
-  .sidebar__extra:has(> :global([data-side-photo])) {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  /* ---- Identity ---- */
+  /* ---- Identity: monogram + social icons ---- */
   .identity {
-    display: grid;
-    gap: var(--sp-2);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     margin-top: auto;
     padding-top: var(--sp-4);
   }
 
-  .identity__row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .identity__name {
-    font-weight: 600;
-    letter-spacing: var(--ls-tight);
-    line-height: 1.3;
-  }
-
-  .identity__title {
-    font-size: var(--fs-small);
-    line-height: 1.3;
-  }
-
-  .identity__desc {
-    font-size: var(--fs-small);
-    max-width: 28ch;
+  .identity :global(.socials) {
+    margin-left: 0;
   }
 
   /* ---- Collapse to header ---- */
@@ -197,8 +110,12 @@ const pathname = Astro.url.pathname;
       display: none; /* moves to the footer */
     }
 
-    .headline {
-      max-width: 20ch;
+    .headline__name {
+      font-size: clamp(2.5rem, 1.5rem + 4vw, 3.25rem);
+    }
+
+    .headline__title {
+      font-size: 1.25rem;
     }
   }
 </style>

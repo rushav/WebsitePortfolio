@@ -9,7 +9,8 @@
 // Dates are written `MMM YYYY`. Anything NOT in brackets (e.g. link
 // `kind`, `featured: true`) is configuration, not content.
 //
-// Status: everything is filled.
+// Status: everything is filled except the project takeaways marked `// FILL:`
+// (they stay hidden on the site until their `___` blanks are replaced).
 //
 // To add a project, copy one of the objects in `projects` below, change its
 // `slug`, and fill it in. Drop its cover at `src/assets/projects/<slug>/cover.jpg`
@@ -132,6 +133,14 @@ export interface AboutImage {
   alt: string;
 }
 
+/*
+ * Takeaways. A project result written as
+ *   "I changed ___ to help the robot ___. In testing, I observed ___, which led me to ___."
+ * Any result that still contains `___` is unfilled: it is hidden on the site
+ * (publishedResults below) until every blank is replaced. Each unfilled one
+ * has a `// FILL:` comment above it with the question it needs answered.
+ */
+
 export interface Stat {
   /** Large mono figure, e.g. `+35%` or `12 ms`. Keep it short. */
   value: string;
@@ -167,6 +176,8 @@ export interface Project {
     hero: string;
     /** Cover image path under src/assets/, e.g. `/projects/vespr/cover.jpg`. Omit to show a placeholder. */
     cover?: string;
+    /** Short mono hint over the card when it has a hover loop, e.g. "Flight footage". */
+    loopHint?: string;
     /** Detail images for the project page gallery, shown at their own aspect ratio (never cropped). */
     gallery: Image[];
     /** Optional videos, shown above the gallery. */
@@ -243,15 +254,8 @@ export interface Site {
   /** Two initials for the monogram tile. */
   initials: string;
   title: string;
-  descriptor: string;
-  /**
-   * Three lines; each is its own string so line breaks are controlled.
-   * Keep each line to ~12 characters so it fits the 52px display size
-   * without wrapping, e.g. "I build robots" / "that see" / "and grasp."
-   */
-  headline: [string, string, string];
-  /** Two-line variant used on /about. */
-  aboutHeadline: [string, string];
+  /** One-sentence intro under the name and title in the sidebar (~38ch measure). */
+  intro: string;
   availability: {
     from: string;
     location: string;
@@ -272,11 +276,13 @@ export interface Site {
     button: Link;
   };
   about: {
-    /** Main 4:5 portrait: `src` is the 1200px file, `srcSmall` the 800px one for srcset. */
-    photo: AboutImage & { srcSmall: string };
-    /** Smaller 3:4 candid that overlaps the portrait's bottom-right corner. */
-    inset: AboutImage & { label: string };
+    /** The lab photo beside the home intro (723 × 964 native; shown 4:5, never upscaled). */
+    photo: AboutImage & { label: string; width: number; height: number };
+    /** The home intro paragraph, beside the photo at the top of the page. */
+    intro: AboutParagraph;
+    /** The home #about section: the first `visible` paragraphs show, the rest sit behind "More about me". */
     paragraphs: AboutParagraph[];
+    visible: number;
   };
   projects: Project[];
   experience: Experience[];
@@ -290,19 +296,17 @@ export const site: Site = {
   name: 'Rushav Dash',
   initials: 'RD',
   title: 'Robotics & Mechatronics Engineer',
-  descriptor:
-    'Building bio-inspired robots with [[on-board autonomy|autonomy]], from [[mechanism design|mech]] through the perception and control stack.',
-  headline: ['Bio-inspired,', 'self-reliant', 'robots.'],
-  aboutHeadline: ['Hey there,', "I'm Rushav."],
+  intro:
+    'I build bio-inspired robots with onboard autonomy, from the mechanisms that move them to the perception and control systems that guide them.',
   availability: {
     from: 'March 2027',
     location: 'Seattle, WA · Open to relocation',
   },
   resumeHref: '/resume.pdf',
+  /* The "Rushav Dash" wordmark links home; Contact (mailto) and Resume sit beside these in the header. */
   nav: [
-    { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects/' },
-    { label: 'About', href: '/about/' },
+    { label: 'About', href: '/#about' },
   ],
   socials: [
     { kind: 'github', label: 'GitHub', href: 'https://github.com/rushav' },
@@ -319,24 +323,22 @@ export const site: Site = {
   },
   cta: {
     headline: "Let's build something that flies, grips, or perches.",
-    button: { kind: 'external', label: 'Get in touch', href: 'mailto:rushavsd@gmail.com' },
+    button: { kind: 'external', label: 'rushavsd@gmail.com', href: 'mailto:rushavsd@gmail.com' },
   },
   about: {
     photo: {
-      src: '/about/portrait-1200.webp',
-      srcSmall: '/about/portrait-800.webp',
-      alt: 'Portrait of Rushav Dash',
-    },
-    inset: {
       src: '/about/lab.webp',
       alt: 'Rushav wiring the VESPR perching drone in the GIX flight cage',
       label: 'In the lab · Wiring VESPR',
+      width: 723,
+      height: 964,
     },
+    intro: {
+      lead: "I'm a robotics engineer with a mechanical engineering foundation, finishing my master's in robotics at the University of Washington's Global Innovation Exchange.",
+      body: 'I like the part of robotics where [[CAD|mech]], control code, and a soldering iron all have to agree with each other. Most of what I build sits right there: the mechanism, the autonomy that drives it, and the physical prototype that proves it works.',
+    },
+    visible: 2,
     paragraphs: [
-      {
-        lead: "I'm a robotics engineer with a mechanical engineering foundation, finishing my master's in robotics at the University of Washington's Global Innovation Exchange.",
-        body: 'I like the part of robotics where [[CAD|mech]], control code, and a soldering iron all have to agree with each other. Most of what I build sits right there: the mechanism, the autonomy that drives it, and the physical prototype that proves it works.',
-      },
       {
         lead: "I'm drawn to robots that borrow from biology.",
         body: 'My capstone, VESPR, is a quadcopter built to perch on poles, branches and rails with a bird-inspired, [[gear-driven claw|mech]], using only the sensors it carries, and the open-source __motion-capture rig I built__ to test it came out of not wanting to be stuck with Windows-only vendor software. Before that I worked on a [[bimanual|manip]] robot bartender, a fiber-optic connector insertion stack for the Intrinsic AI Challenge, and a **patent-pending** ultrasound device for eye floaters.',
@@ -378,6 +380,7 @@ export const site: Site = {
       media: {
         hero: 'VESPR perching drone with its bird-inspired perching leg',
         cover: '/projects/vespr/cover.jpg',
+        loopHint: 'Flight footage',
         gallery: [
           {
             src: '/projects/vespr/claw.webp',
@@ -462,21 +465,100 @@ export const site: Site = {
         // source: resume (pitched the capstone, assembled the team, six-phase plan; platform build-up; claw in parametric CAD); repo src/perch_eval
         'Project lead: I pitched the student-led capstone, assembled the team and defined the six-phase plan. __I built up the flight platform__ and lead the mechanical design of the gear-driven perching claw in [[parametric CAD|mech]]. In the team repo __I wrote the perch_eval package__: a D435i IMU logger that timestamps every sample on the camera clock and catches counter wraps, silently dropped samples and clock jumps, plus an [[Allan-variance analysis|perception]] that produced the noise parameters for the [[state estimator|autonomy]]. __I also built PANOPTES__, the ground-truth mocap system, and own the planned vision-vs-mocap evaluator.',
       results: [
-        // source: resume
-        'Done: flight platform built (Holybro X500 V2, Pixhawk 6C, Raspberry Pi 5, RealSense D435i).',
-        // VERIFY: not in repo or resume (shown in the gimbal flight video)
-        'Done: gimbal flight testing.',
-        // VERIFY: not in repo or resume (shown in the free-flight video)
-        'Done: first free flight.',
-        // VERIFY: resume says I'm leading the gear-driven claw design, not that it is finalized; repo has no claw CAD
-        'Done: gear-driven claw design finalized.',
+        // Replaces "Done: flight platform built", "Done: gimbal flight testing" and "Done: first free flight".
+        // source: resume (platform build-up); the gimbal and free flight are only in the flight videos
+        // FILL: what did you change after the gimbal test, what was it meant to help the drone do, and what did you see in the first free flight that shaped the next step?
+        '__I built up the flight platform__ and changed ___ after the [[gimbal tests|autonomy]] to help the robot ___ in free flight. In its **first free flight**, I observed ___, which led me to ___.',
+        // Replaces "Done: gear-driven claw design finalized" (resume says the design is in progress, not finalized).
+        // source: resume (gear-driven claw replaced the spring-and-ratchet concept: simpler, more predictable)
+        // FILL: how has the gear-driven claw been tested so far (bench grip, perch diameters, holding force?), what did you observe, and what did you change because of it?
+        'I changed the claw from a spring-and-ratchet concept to a [[gear-driven|mech]] mechanism to help the robot close on a perch predictably. In testing, I observed ___, which led me to ___.',
         'Every flight so far has been flown by a pilot. The goal is a drone that flies and perches fully autonomously, but autonomy has not been demonstrated on the real aircraft yet.',
         // source: vespr/src/perch_eval/results/RESULTS.md:29-30
-        'Done: **8-hour** overnight [[IMU characterisation|perception]] (5,827,479 accel and 5,772,490 gyro samples), giving measured noise density, bias instability and random walk per axis.',
+        '**8-hour** overnight [[IMU characterisation|perception]] (5,827,479 accel and 5,772,490 gyro samples), giving measured noise density, bias instability and random walk per axis.',
         // source: vespr/src/perch_eval/results/RESULTS.md:46 and :49
-        'Done: found the IMU actually runs at **202.31 Hz** (accel) against 200 Hz requested, and that **15 samples were lost** inside the camera where frame counters cannot see them.',
-        'Done (team): [[PX4 SITL|autonomy]] + [[Gazebo|software]] perch worlds, companion computer ↔ Pixhawk link over uXRCE-DDS, RealSense capture pipeline.',
+        'Found the IMU actually runs at **202.31 Hz** (accel) against 200 Hz requested, and that **15 samples were lost** inside the camera where frame counters cannot see them.',
+        'Team-built: [[PX4 SITL|autonomy]] + [[Gazebo|software]] perch worlds, companion computer ↔ Pixhawk link over uXRCE-DDS, RealSense capture pipeline.',
         'Planned: autonomous vision-guided perch flights, and the vision-vs-mocap accuracy, success-rate, energy and endurance numbers.',
+      ],
+    },
+    {
+      slug: 'intrinsic-aic',
+      sponsors: [INTRINSIC, GOOGLE],
+      eyebrow: 'Competition · Solo entry',
+      title: 'Intrinsic AI Challenge — Fiber-Optic Connector Insertion',
+      context: 'Intrinsic / Google DeepMind · Mar–May 2026 · UR5e in simulation',
+      description:
+        'A full perception-and-control stack, __built solo in ten weeks__, for a simulated [[UR5e|manip]] inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned [[ACT policy|perception]] **123 to 50** and shipped as the final submission.',
+      summary:
+        'A full perception-and-control stack, __built solo in ten weeks__, for a simulated [[UR5e|manip]] inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned [[ACT policy|perception]] **123 to 50** and shipped as the final submission.',
+      category: 'Manipulation',
+      tags: ['Manipulation', 'ROS 2', 'PyTorch', 'Impedance Control', 'Imitation Learning', 'Computer Vision', 'Docker'],
+      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/aic-workspace' }],
+      featured: false,
+      media: {
+        hero: 'Simulated UR5e arm inserting a fiber-optic connector into a port',
+        cover: '/projects/intrinsic-aic/cover.jpg',
+        gallery: [],
+      },
+      role: 'Everything — perception, control, data collection, submissions',
+      team: 'Solo',
+      timeline: 'Mar 2026 – May 2026',
+      stack: 'Python, ROS 2, PyTorch, LeRobot (ACT), Docker, UR5e, Gazebo',
+      problem:
+        'Insert small connectors into ports whose pose is unknown and randomized each episode; sub-millimeter alignment with no ground truth.',
+      approach:
+        'Four per-port [[ResNet-18|perception]] regressors with ray-plane back-projection for [[pose estimation|perception]]; Cartesian setpoints to an [[impedance controller|manip]] with force-gated descent (5/10/12/22 N) and stiffness modulation. Collected **530 teleoperated demos** and trained an [[ACT policy|perception]] in parallel.',
+      contribution: '__All of it__.',
+      results: [
+        'Portal score **41 → 123** across **46+** Docker submissions.',
+        'I built a classical [[pose-estimation|perception]] and [[force-gated impedance control|manip]] pipeline alongside a learned [[ACT policy|perception]] to help the robot insert connectors whose pose changes every episode. In testing, I observed the classical pipeline outscore the learned policy **123 to 50**, which led me to __ship the classical pipeline__ as the final submission.',
+      ],
+      stats: [
+        { value: '123', label: ['final', 'portal score'] },
+        { value: '530', label: ['teleop demos', 'collected'] },
+        { value: '46+', label: ['Docker', 'submissions'] },
+        { value: '4', label: ['per-port', 'pose regressors'] },
+      ],
+    },
+    {
+      slug: 'drunky',
+      sponsors: [UW, GIX],
+      eyebrow: 'Course project · Team of 3',
+      title: 'Drunky — Bimanual Vision-Servo Robot Bartender',
+      context: 'GIX · Spring 2026 · Dual SO-101 arms',
+      description:
+        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
+      summary:
+        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
+      category: 'Manipulation',
+      tags: ['Manipulation', 'Visual Servoing', 'ROS 2', 'MoveIt 2', 'YOLO', 'RealSense'],
+      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/tonyechen/drunky_ros#project-evolution--from-a-learned-policy-to-a-vision-servo-pipeline' }],
+      featured: false,
+      media: {
+        hero: 'Two SO-101 robot arms grasping miniature bottles on a shelf',
+        cover: '/projects/drunky/cover.jpg',
+        gallery: [],
+      },
+      role: 'System orchestration, wrist-camera perception, visual-servo loop',
+      team: '3',
+      timeline: 'Spring 2026',
+      stack: 'ROS 2, MoveIt 2, YOLO, RealSense, Python, SO-101',
+      problem:
+        'Reliable grasping of small, reflective, partially occluded bottles from two shelf heights with low-cost arms and no fixed bottle positions.',
+      approach:
+        'Wrist-camera [[YOLO|perception]] bottle detection → [[visual-servo|manip]] alignment → [[MoveIt 2|manip]] grasp and pour; a state machine orchestrates both arms.',
+      contribution:
+        '__Owned orchestration, the YOLO detector, and the visual-servo alignment loop__; designed and ran the **480-trial validation grid**.',
+      results: [
+        // source: description, stats and the repo's "Project evolution: from a learned policy to a vision-servo pipeline"
+        'I changed grasping from a learned policy to a wrist-camera [[YOLO|perception]] + [[visual-servo|manip]] pipeline to help the robot find and grasp bottles with no fixed positions. In a **480-trial** grid, I observed **62.7% overall success**, **71.7%** on the top shelf vs **53.8%** on the bottom, which led me to __identify approach angle and occlusion__ as the main failure drivers.',
+      ],
+      stats: [
+        { value: '62.7%', label: ['grasp-and-pour', 'success'] },
+        { value: '480', label: ['validation', 'trials'] },
+        { value: '71.7%', label: ['top-shelf', 'success'] },
+        { value: '2', label: ['arms,', '5-DoF each'] },
       ],
     },
     {
@@ -529,8 +611,8 @@ export const site: Site = {
       results: [
         // source: Panoptes/docs/FINDINGS.md:38 (IR masks on all ten cameras, 0 residual sources)
         'All **ten cameras** discovered and streaming blob centroids at once, with IR blocking masks learned on every camera (**0 residual sources**).',
-        // source: Panoptes/docs/FINDINGS.md:33 (0.172 px, 80 views; cx range 1.03 px; 2.4× tighter than hand-held)
-        'Arm-driven intrinsics: **0.172 px RMS** over 80 views; principal point repeats to **1.03 px** across 3 sessions, **2.4× tighter** than hand-held.',
+        // source: Panoptes/docs/FINDINGS.md:33 (0.172 px, 80 views; cx range 1.03 px; 2.4× tighter than hand-held); README (ground truth for VESPR)
+        'I changed calibration from hand-held to [[arm-driven viewpoints|manip]] on a Kinova Gen3 to help VESPR get a ground truth that repeats from session to session. In testing, I observed **0.172 px RMS** over 80 views and a principal point that repeats to **1.03 px** across 3 sessions, **2.4× tighter** than hand-held, which led me to __use PANOPTES as the ground truth__ for grading VESPR’s onboard state estimate.',
         // source: Panoptes/docs/FINDINGS.md:40 (0.077 mm median perch box; 19% untriangulable)
         'Synthetic accuracy study: **0.077 mm** median triangulation floor at the perch, and 19% of the volume (top of the room) found untriangulable with the current aim.',
         // VERIFY: not found in repo; hand-held sessions in Panoptes/docs/FINDINGS.md:494-496 are 0.359–0.383 px RMS
@@ -550,82 +632,6 @@ export const site: Site = {
         //   { value: '0.45 px', label: ['extrinsic RMS', 'reprojection'] },
         //   { value: '4', label: ['Prime 13W', 'cameras'] },  (repo: 10)
         //   { value: '0.32 px', label: ['best intrinsic', 'RMS'] },  (not found in repo)
-      ],
-    },
-    {
-      slug: 'intrinsic-aic',
-      sponsors: [INTRINSIC, GOOGLE],
-      eyebrow: 'Competition · Solo entry',
-      title: 'Intrinsic AI Challenge — Fiber-Optic Connector Insertion',
-      context: 'Intrinsic / Google DeepMind · Mar–May 2026 · UR5e in simulation',
-      description:
-        'A full perception-and-control stack, __built solo in ten weeks__, for a simulated [[UR5e|manip]] inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned [[ACT policy|perception]] **123 to 50** and shipped as the final submission.',
-      summary:
-        'A full perception-and-control stack, __built solo in ten weeks__, for a simulated [[UR5e|manip]] inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned [[ACT policy|perception]] **123 to 50** and shipped as the final submission.',
-      category: 'Manipulation',
-      tags: ['Manipulation', 'ROS 2', 'PyTorch', 'Impedance Control', 'Imitation Learning', 'Computer Vision', 'Docker'],
-      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/aic-workspace' }],
-      featured: false,
-      media: {
-        hero: 'Simulated UR5e arm inserting a fiber-optic connector into a port',
-        cover: '/projects/intrinsic-aic/cover.jpg',
-        gallery: [],
-      },
-      role: 'Everything — perception, control, data collection, submissions',
-      team: 'Solo',
-      timeline: 'Mar 2026 – May 2026',
-      stack: 'Python, ROS 2, PyTorch, LeRobot (ACT), Docker, UR5e, Gazebo',
-      problem:
-        'Insert small connectors into ports whose pose is unknown and randomized each episode; sub-millimeter alignment with no ground truth.',
-      approach:
-        'Four per-port [[ResNet-18|perception]] regressors with ray-plane back-projection for [[pose estimation|perception]]; Cartesian setpoints to an [[impedance controller|manip]] with force-gated descent (5/10/12/22 N) and stiffness modulation. Collected **530 teleoperated demos** and trained an [[ACT policy|perception]] in parallel.',
-      contribution: '__All of it__.',
-      results: [
-        'Portal score **41 → 123** across **46+** Docker submissions.',
-        'Classical pipeline beat the learned policy **123 vs 50**.',
-      ],
-      stats: [
-        { value: '123', label: ['final', 'portal score'] },
-        { value: '530', label: ['teleop demos', 'collected'] },
-        { value: '46+', label: ['Docker', 'submissions'] },
-        { value: '4', label: ['per-port', 'pose regressors'] },
-      ],
-    },
-    {
-      slug: 'drunky',
-      sponsors: [UW, GIX],
-      eyebrow: 'Course project · Team of 3',
-      title: 'Drunky — Bimanual Vision-Servo Robot Bartender',
-      context: 'GIX · Spring 2026 · Dual SO-101 arms',
-      description:
-        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
-      summary:
-        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
-      category: 'Manipulation',
-      tags: ['Manipulation', 'Visual Servoing', 'ROS 2', 'MoveIt 2', 'YOLO', 'RealSense'],
-      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/tonyechen/drunky_ros#project-evolution--from-a-learned-policy-to-a-vision-servo-pipeline' }],
-      featured: false,
-      media: {
-        hero: 'Two SO-101 robot arms grasping miniature bottles on a shelf',
-        cover: '/projects/drunky/cover.jpg',
-        gallery: [],
-      },
-      role: 'System orchestration, wrist-camera perception, visual-servo loop',
-      team: '3',
-      timeline: 'Spring 2026',
-      stack: 'ROS 2, MoveIt 2, YOLO, RealSense, Python, SO-101',
-      problem:
-        'Reliable grasping of small, reflective, partially occluded bottles from two shelf heights with low-cost arms and no fixed bottle positions.',
-      approach:
-        'Wrist-camera [[YOLO|perception]] bottle detection → [[visual-servo|manip]] alignment → [[MoveIt 2|manip]] grasp and pour; a state machine orchestrates both arms.',
-      contribution:
-        '__Owned orchestration, the YOLO detector, and the visual-servo alignment loop__; designed and ran the **480-trial validation grid**.',
-      results: ['**62.7% overall success** over **480 trials** (71.7% top shelf vs 53.8% bottom shelf).'],
-      stats: [
-        { value: '62.7%', label: ['grasp-and-pour', 'success'] },
-        { value: '480', label: ['validation', 'trials'] },
-        { value: '71.7%', label: ['top-shelf', 'success'] },
-        { value: '2', label: ['arms,', '5-DoF each'] },
       ],
     },
     {
@@ -655,7 +661,12 @@ export const site: Site = {
       approach:
         '[[YOLOv8n-pose|perception]] on CPU with EMA-smoothed target locking, three-zone LiDAR safety logic, custom [[tf2|autonomy]] broadcasting, [[slam_toolbox|autonomy]] mapping, operator UI.',
       contribution: '__The full autonomy stack__ and single-command [[systemd|software]] bringup.',
-      results: ['**Reliable person-locking** and following in live demos.', '**One-command launch** from cold boot.'],
+      results: [
+        // FILL: what did you see before EMA smoothing (target jitter, ID switches, lost lock?), and what did you change next because of what you saw in testing?
+        'I changed target locking to [[EMA-smoothed|perception]] YOLOv8n-pose ankle tracking to help the robot stay locked on one person on a CPU-only Raspberry Pi 4. In testing, I observed ___, which led me to ___.',
+        '**Reliable person-locking** and following in live demos.',
+        '**One-command launch** from cold boot.',
+      ],
     },
     {
       slug: 'vitreaclear',
@@ -685,7 +696,13 @@ export const site: Site = {
       approach:
         "Focused [[transducer geometry|mech]] tuned to the eye's dimensions, [[closed-loop power control|manip]], water-bath beam characterization.",
       contribution: '[[Transducer design|mech]], [[focal geometry optimization|mech]], [[closed-loop power control|manip]].',
-      results: ['**Patent pending**.', 'Externally funded.', 'Hollomon Health Innovation Challenge **finalist**.'],
+      results: [
+        // FILL: what did the water-bath beam profiles show (focal spot size or position, spill outside the vitreous?), and what did you change in the transducer geometry or power control as a result?
+        'I changed the [[transducer focal geometry|mech]] to help the device keep its therapeutic zone inside the vitreous chamber. In water-bath testing, I observed ___, which led me to ___.',
+        '**Patent pending**.',
+        'Externally funded.',
+        'Hollomon Health Innovation Challenge **finalist**.',
+      ],
     },
     {
       slug: 'thoth',
@@ -878,6 +895,9 @@ export const allTags = (): string[] => {
   for (const p of site.projects) for (const t of p.tags) seen.add(t);
   return [...seen];
 };
+
+/** Results with every takeaway blank filled; unfilled takeaways (containing `___`) stay hidden. */
+export const publishedResults = (p: Project): string[] => p.results.filter((r) => !r.includes('___'));
 
 export const featuredProjects = (): Project[] => {
   const featured = site.projects.filter((p) => p.featured);

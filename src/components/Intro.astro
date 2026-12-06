@@ -1,0 +1,122 @@
+---
+/**
+ * Home intro: opens the right column, above the projects.
+ * Desktop: availability + a short intro paragraph on the left, the lab photo
+ * (matted, tilted, captioned) on the right. Under 640px the photo drops under
+ * the text.
+ *
+ * Photo size: 4:5, at most 280px wide (the source is 723px wide, so it is
+ * never upscaled), and on desktop never taller than what the viewport has
+ * left after the header, so the top of the VESPR card stays on the first screen.
+ */
+import { site } from '../content/site';
+import { url } from '../lib/url';
+import AvailabilityStrip from './AvailabilityStrip.astro';
+import RichText from './RichText.astro';
+
+const { photo, intro } = site.about;
+---
+
+<section class="intro" aria-label="Introduction">
+  <div class="intro__text">
+    <AvailabilityStrip from={site.availability.from} location={site.availability.location} />
+    <p class="intro__lede" data-reveal data-build="text">
+      <strong class="intro__lead"><RichText text={intro.lead} /></strong>{' '}
+      <span class="muted"><RichText text={intro.body} /></span>
+    </p>
+  </div>
+
+  {/* data-perch: flock agents can land on its top edge. */}
+  <figure class="intro__photo" data-build="img 4:5" data-perch>
+    <a class="intro__card" href={url('/projects/vespr/')} aria-label={`${photo.alt}: open the VESPR project`}>
+      <img class="intro__img" src={url(photo.src)} width={photo.width} height={photo.height} alt={photo.alt} loading="eager" decoding="async" fetchpriority="high" />
+    </a>
+    <figcaption class="intro__label">{photo.label}</figcaption>
+  </figure>
+</section>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-4) clamp(var(--sp-4), 4vw, var(--sp-8));
+    margin-bottom: var(--sp-6);
+  }
+
+  .intro__text :global(.avail) {
+    margin-bottom: var(--sp-3);
+  }
+
+  .intro__lede {
+    max-width: 58ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .intro__lead {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .intro__photo {
+    margin: 0;
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: 0 6px; /* room for the tilt */
+  }
+
+  .intro__card {
+    display: block;
+    transform: rotate(-2deg);
+    border: 6px solid var(--bg-frame);
+    border-radius: var(--r-card);
+    background: var(--bg-frame);
+    box-shadow:
+      0 1px 2px rgba(17, 17, 17, 0.06),
+      0 14px 32px -14px rgba(17, 17, 17, 0.28);
+    transition: transform 400ms var(--ease-hover);
+  }
+
+  .intro__img {
+    display: block;
+    /* 4:5 at up to 268px (280 with the mat), or the viewport height left
+       after the header, the intro's own spacing and the top of the VESPR
+       card (~430px), whichever is smaller; never under 200px tall. */
+    height: clamp(200px, calc(100svh - 430px), 335px);
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 40% 35%; /* face, hands and the claw */
+    border-radius: calc(var(--r-card) - 6px);
+  }
+
+  .intro__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .intro__card:hover,
+    .intro__card:focus-visible {
+      transform: rotate(0deg);
+    }
+  }
+
+  /* Stacked: the photo goes under the text, sized by width. */
+  @media (max-width: 640px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .intro__img {
+      width: min(100%, 260px);
+      height: auto;
+    }
+  }
+</style>

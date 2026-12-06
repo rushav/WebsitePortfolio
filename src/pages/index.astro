@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, featuredProjects } from '../content/site';
 import { url } from '../lib/url';
 import Section from '../components/Section.astro';
-import AvailabilityStrip from '../components/AvailabilityStrip.astro';
+import Intro from '../components/Intro.astro';
+import RichText from '../components/RichText.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ExperienceItem from '../components/ExperienceItem.astro';
 import EducationItem from '../components/EducationItem.astro';
@@ -11,21 +12,23 @@ import SkillsGrid from '../components/SkillsGrid.astro';
 import IconChipRow from '../components/IconChipRow.astro';
 import PubItem from '../components/PubItem.astro';
 import CtaBand from '../components/CtaBand.astro';
-import SidebarPhoto from '../components/SidebarPhoto.astro';
 
+/* One page: intro, projects (VESPR first, hero size), About, experience,
+   education, skills, stack, contact. Project order is the order in site.ts. */
 const featured = featuredProjects();
 const rest = site.projects.filter((p) => !featured.includes(p));
+const { paragraphs, visible } = site.about;
+const shown = paragraphs.slice(0, visible);
+const more = paragraphs.slice(visible);
+const contactSocials = site.socials.filter((s) => s.kind === 'linkedin' || s.kind === 'github');
 ---
 
-<BaseLayout title="Home" headline={site.headline}>
-  {/* Home only: the lab photo between the headline and the identity block. */}
-  <SidebarPhoto slot="sidebar" />
-
-  <AvailabilityStrip from={site.availability.from} location={site.availability.location} />
+<BaseLayout>
+  <Intro />
 
   <Section
     id="work"
-    title="Featured work"
+    title="Projects"
     empty={featured.length === 0}
     action={site.projects.length > 1 ? { label: 'All projects', href: url('/projects/') } : undefined}
   >
@@ -42,6 +45,32 @@ const rest = site.projects.filter((p) => !featured.includes(p));
         </div>
       )
     }
+  </Section>
+
+  <Section id="about" title="About" empty={paragraphs.length === 0}>
+    <div class="about" data-reveal data-build-group>
+      {
+        shown.map((p) => (
+          <p data-build="text">
+            <strong class="about__lead"><RichText text={p.lead} /></strong> <span class="muted"><RichText text={p.body} /></span>
+          </p>
+        ))
+      }
+      {
+        more.length > 0 && (
+          <details class="about__more">
+            <summary class="about__summary">More about me</summary>
+            <div class="about__more-body">
+              {more.map((p) => (
+                <p>
+                  <strong class="about__lead"><RichText text={p.lead} /></strong> <span class="muted"><RichText text={p.body} /></span>
+                </p>
+              ))}
+            </div>
+          </details>
+        )
+      }
+    </div>
   </Section>
 
   <Section id="experience" title="Experience" empty={site.experience.length === 0}>
@@ -75,7 +104,7 @@ const rest = site.projects.filter((p) => !featured.includes(p));
     </div>
   </Section>
 
-  <CtaBand headline={site.cta.headline} button={site.cta.button} />
+  <CtaBand headline={site.cta.headline} button={site.cta.button} socials={contactSocials} />
 </BaseLayout>
 
 <style>
@@ -86,6 +115,73 @@ const rest = site.projects.filter((p) => !featured.includes(p));
 
   .list {
     display: grid;
+  }
+
+  /* ---- About ---- */
+  .about {
+    display: grid;
+    gap: var(--sp-3);
+    max-width: 62ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .about__lead {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .about__more {
+    border-top: 1px solid var(--border);
+    padding-top: var(--sp-2);
+  }
+
+  .about__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-radius: var(--r-chip);
+    transition: color var(--t-fast) ease-out;
+  }
+
+  .about__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Plus that turns into a minus when open. */
+  .about__summary::before {
+    content: "+";
+    display: inline-grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  .about__more[open] .about__summary::before {
+    content: "−";
+  }
+
+  .about__summary:hover {
+    color: var(--text);
+  }
+
+  .about__more-body {
+    display: grid;
+    gap: var(--sp-3);
+    padding-top: var(--sp-2);
   }
 
   /* Compact cards for the non-featured projects; same 2-up grid as /projects. */

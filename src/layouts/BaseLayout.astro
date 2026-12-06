@@ -11,15 +11,13 @@ import inter500 from '@fontsource/inter/files/inter-latin-500-normal.woff2?url';
 import mono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 
 interface Props {
-  /** Page <title>. The site name is appended automatically. */
-  title: string;
+  /** Page name, e.g. "VESPR": the tab reads "VESPR — Rushav Dash". Omit on home ("Rushav Dash — Robotics & Mechatronics Engineer"). */
+  title?: string;
   description?: string;
-  /** Sidebar headline lines (3 on most pages, 2 on About). */
-  headline: string[];
 }
 
-const { title, description = site.seo.description, headline } = Astro.props;
-const fullTitle = `${title} · ${site.name}`;
+const { title, description = site.seo.description } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.title}`;
 ---
 
 <!doctype html>
@@ -29,6 +27,11 @@ const fullTitle = `${title} · ${site.name}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="light dark" />
     {/* Light page background (--bg-page): every visitor opens in light. */}
@@ -78,7 +81,7 @@ const fullTitle = `${title} · ${site.name}`;
     <a class="skip-link" href="#main">Skip to content</a>
     {/* Ambient flock (src/scripts/flock.ts). Persisted across page navigations so the agents keep flying. */}
     <canvas class="flock" data-flock aria-hidden="true" transition:persist transition:name="flock" transition:animate="none"></canvas>
-    <Frame headline={headline}>
+    <Frame>
       <slot name="sidebar" slot="sidebar" />
       <slot />
     </Frame>

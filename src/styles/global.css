@@ -178,7 +178,8 @@ a {
 
 /* ---------- Sections ---------- */
 .section {
-  scroll-margin-top: var(--sp-4);
+  /* Clears the sticky header when reached from a nav anchor (#about, #contact). */
+  scroll-margin-top: calc(var(--header-h) + var(--sp-3));
 }
 
 .section + .section {
