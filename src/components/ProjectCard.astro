@@ -7,7 +7,7 @@
  * the title and description are clamped to two lines, the tag row is capped
  * at two rows and pinned to the bottom.
  */
-import type { Project } from '../content/site';
+import { repoLink, type Project } from '../content/site';
 import { url } from '../lib/url';
 import { catKey } from '../lib/category';
 import Media from './Media.astro';
@@ -28,6 +28,10 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
 const MAX_TAGS = 5;
 const visibleTags = project.tags.length > MAX_TAGS ? project.tags.slice(0, MAX_TAGS - 1) : project.tags;
 const hiddenCount = project.tags.length - visibleTags.length;
+
+/* Labelled code link ("Code on GitHub ↗" / "Team repo on GitHub ↗") on every card with a repo; none without. */
+const repo = repoLink(project);
+const otherLinks = project.links.filter((l) => l !== repo);
 
 const cats = [project.category, project.secondaryCategory].filter(Boolean).join('|');
 
@@ -91,6 +95,18 @@ const sizes =
     <p class="pc__desc muted"><RichText text={project.description} /></p>
 
     {
+      repo && (
+        <p class="pc__repo">
+          <a class="pc__repo-link" href={repo.href} target="_blank" rel="noopener">
+            <Icon name="github" size={14} />
+            {repo.label}
+            <Icon name="arrow-up-right" size={13} class="pc__repo-arrow" />
+          </a>
+        </p>
+      )
+    }
+
+    {
       project.tags.length > 0 && (
         <ul class="chips pc__tags" aria-label="Tags">
           {visibleTags.map((t) => (
@@ -106,9 +122,9 @@ const sizes =
     }
 
     {
-      variant === 'hero' && project.links.length > 0 && (
+      variant === 'hero' && otherLinks.length > 0 && (
         <ul class="pc__links" aria-label="Project links">
-          {project.links.map((l) => (
+          {otherLinks.map((l) => (
             <li>
               <a class="pc__link link" href={l.href} target="_blank" rel="noopener">
                 <Icon name={linkIcon[l.kind]} size={13} />
@@ -311,6 +327,32 @@ const sizes =
     padding-top: 0.25rem;
     max-height: calc(2 * 1.55rem + 0.375rem + 0.25rem);
     overflow: hidden;
+  }
+
+  /* The code link: labelled, not icon-only, so it reads at a glance. */
+  .pc__repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--t-fast) ease-out;
+  }
+
+  .pc__repo-link:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .pc__repo-link :global(.pc__repo-arrow) {
+    color: var(--text-faint);
+  }
+
+  .pc__repo-link:hover :global(.pc__repo-arrow) {
+    color: var(--accent);
   }
 
   .pc__links {

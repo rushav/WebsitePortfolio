@@ -8,6 +8,7 @@
  *   resume_click            link to resume.pdf
  *   project_open_<slug>     internal link to /projects/<slug>/ (cards, pager)
  *   github_click_<slug>     github.com link inside a project card / project page ([data-slug])
+ *   github_click_profile    any other github.com link (the profile link under the name)
  *   email_click             mailto: link
  *   linkedin_click          linkedin.com link
  *   theme_dark              theme toggle switched to dark
@@ -58,7 +59,7 @@ document.addEventListener(
 
     if (u.hostname === 'github.com') {
       const slug = a.closest<HTMLElement>('[data-slug]')?.dataset.slug;
-      if (slug) event(`github_click_${slug}`);
+      event(slug ? `github_click_${slug}` : 'github_click_profile');
       return;
     }
 

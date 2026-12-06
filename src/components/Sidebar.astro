@@ -1,23 +1,61 @@
 ---
 /**
  * Desktop: sticky left column. The name leads (the page's h1), then the
- * title and a one-line intro; the RD monogram and social icons sit at the
- * bottom. Below 900px it collapses into the top of the page and the identity
- * block is hidden (the footer carries the social icons).
+ * title, a labelled link row (GitHub first and strongest, then LinkedIn and
+ * Email) and a one-line intro; the RD monogram sits at the bottom. Below
+ * 900px it collapses into the top of the page and the monogram is hidden.
  * The nav lives in the full-width header (src/components/Header.astro).
  */
 import { site } from '../content/site';
 import Monogram from './Monogram.astro';
-import SocialRow from './SocialRow.astro';
+import Icon from './Icon.astro';
+
+const social = (kind: string) => site.socials.find((s) => s.kind === kind);
+const github = social('github');
+const linkedin = social('linkedin');
+const email = social('mail');
 ---
 
 <aside class="sidebar">
   <div class="sidebar__sticky">
-    {/* Build targets, in order: name (h1), title (subtitle), intro (p). */}
+    {/* Build targets, in order: name (h1), title (subtitle), links, intro (p).
+        Clicks are logged by src/scripts/analytics.ts: github_click_profile, linkedin_click, email_click. */}
     <div class="headline" data-build-group>
       <h1 class="headline__name headline__line" style="--i:0" data-build="h1">{site.name}</h1>
       <p class="headline__title headline__line" style="--i:1" data-build="subtitle">{site.title}</p>
-      <p class="headline__intro headline__line" style="--i:2" data-build="p">{site.intro}</p>
+      <ul class="headline__links headline__line" style="--i:2" data-build="links" aria-label="Profiles and contact">
+        {
+          github && (
+            <li>
+              <a class="hl hl--github" href={github.href} target="_blank" rel="noopener">
+                <Icon name="github" size={16} />
+                {github.href.replace(/^https?:\/\//, '')}
+              </a>
+            </li>
+          )
+        }
+        {
+          linkedin && (
+            <li>
+              <a class="hl" href={linkedin.href} target="_blank" rel="noopener">
+                <Icon name="linkedin" size={14} />
+                LinkedIn
+              </a>
+            </li>
+          )
+        }
+        {
+          email && (
+            <li>
+              <a class="hl" href={email.href}>
+                <Icon name="mail" size={14} />
+                Email
+              </a>
+            </li>
+          )
+        }
+      </ul>
+      <p class="headline__intro headline__line" style="--i:3" data-build="p">{site.intro}</p>
     </div>
 
     <div class="sidebar__extra">
@@ -26,7 +64,6 @@ import SocialRow from './SocialRow.astro';
 
     <div class="identity" data-build="identity">
       <Monogram initials={site.initials} />
-      <SocialRow socials={site.socials} />
     </div>
   </div>
 </aside>
@@ -75,6 +112,67 @@ import SocialRow from './SocialRow.astro';
     color: var(--text-muted);
   }
 
+  /* GitHub leads: mono, full-strength text, 15px. LinkedIn and Email are quieter. */
+  /* One row where the sidebar is wide enough; on narrower sidebars LinkedIn
+     and Email wrap under GitHub. Each item opens with its "·" pulled into
+     the previous item's trailing padding (negative margin), so the dot of an
+     item that starts a line lands left of the row and is clipped instead of
+     dangling at the line start. */
+  .headline__links {
+    --sep: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.25rem;
+    overflow-x: clip;
+    overflow-clip-margin: 0;
+  }
+
+  .headline__links li {
+    display: inline-flex;
+    align-items: center;
+    margin-left: calc(var(--sep) * -1);
+    padding-right: var(--sep);
+  }
+
+  .headline__links li::before {
+    content: "·";
+    display: inline-block;
+    width: var(--sep);
+    text-align: center;
+    color: var(--text-faint);
+  }
+
+  .hl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+      color var(--t-fast) ease-out,
+      text-decoration-color var(--t-fast) ease-out;
+  }
+
+  .hl:hover {
+    color: var(--text);
+    text-decoration-color: currentColor;
+  }
+
+  .hl--github {
+    font-family: var(--font-mono);
+    font-size: var(--fs-body); /* 15px */
+    color: var(--text);
+  }
+
+  .hl--github:hover {
+    text-decoration-color: var(--accent);
+  }
+
   .headline__intro {
     max-width: 38ch;
     margin-top: 0.25rem;
@@ -92,10 +190,6 @@ import SocialRow from './SocialRow.astro';
     gap: 1rem;
     margin-top: auto;
     padding-top: var(--sp-4);
-  }
-
-  .identity :global(.socials) {
-    margin-left: 0;
   }
 
   /* ---- Collapse to header ---- */

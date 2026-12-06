@@ -81,7 +81,7 @@ const mobile = () => window.innerWidth < 768;
 
 function kindOf(label: string): Kind {
   if (label.startsWith('img')) return 'img';
-  if (/^(h1|h2|subtitle|text|p|status|meta)$/.test(label)) return 'text';
+  if (/^(h1|h2|subtitle|links|text|p|status|meta)$/.test(label)) return 'text';
   return 'box';
 }
 

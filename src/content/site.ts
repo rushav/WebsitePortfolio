@@ -372,7 +372,7 @@ export const site: Site = {
       secondaryCategory: 'Autonomy & Navigation',
       tags: ['Mechanical Design', 'ROS 2', 'PX4', 'State Estimation', 'Onboard Autonomy', 'Bio-Inspired', 'Raspberry Pi'],
       links: [
-        { kind: 'github', label: 'GitHub (team repo)', href: 'https://github.com/cidneyho/vespr' },
+        { kind: 'github', label: 'Team repo on GitHub', href: 'https://github.com/cidneyho/vespr' },
         // Absolute URL: links are rendered with the raw href (no base prefix), so a relative path would break under /WebsitePortfolio/.
         { kind: 'external', label: 'Related: PANOPTES', href: 'https://rushav.github.io/WebsitePortfolio/projects/panoptes/' },
       ],
@@ -494,7 +494,7 @@ export const site: Site = {
         'A full perception-and-control stack, __built solo in ten weeks__, for a simulated [[UR5e|manip]] inserting SFP and SC fiber-optic connectors into ports with randomized position, orientation, and layout and no ground-truth poses. The classical pipeline outscored the learned [[ACT policy|perception]] **123 to 50** and shipped as the final submission.',
       category: 'Manipulation',
       tags: ['Manipulation', 'ROS 2', 'PyTorch', 'Impedance Control', 'Imitation Learning', 'Computer Vision', 'Docker'],
-      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/aic-workspace' }],
+      links: [{ kind: 'github', label: 'Code on GitHub', href: 'https://github.com/rushav/aic-workspace' }],
       featured: false,
       media: {
         hero: 'Simulated UR5e arm inserting a fiber-optic connector into a port',
@@ -533,7 +533,7 @@ export const site: Site = {
         'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
       category: 'Manipulation',
       tags: ['Manipulation', 'Visual Servoing', 'ROS 2', 'MoveIt 2', 'YOLO', 'RealSense'],
-      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/tonyechen/drunky_ros#project-evolution--from-a-learned-policy-to-a-vision-servo-pipeline' }],
+      links: [{ kind: 'github', label: 'Team repo on GitHub', href: 'https://github.com/tonyechen/drunky_ros#project-evolution--from-a-learned-policy-to-a-vision-servo-pipeline' }],
       featured: false,
       media: {
         hero: 'Two SO-101 robot arms grasping miniature bottles on a shelf',
@@ -576,7 +576,7 @@ export const site: Site = {
         "A [[motion-capture system|perception]] built from scratch for Linux on ten OptiTrack Prime 13W cameras, because the vendor's software is Windows-only and its Linux SDK stops at 2D blob centroids, leaving calibration, triangulation and pose to build on thinly documented hardware. __I built all of it__, including [[robot-arm-driven calibration|perception]] on a Kinova Gen3 that fits a camera's intrinsics at **0.172 px RMS** over 80 views, with the principal point repeating to 1.03 px across three sessions.",
       category: 'Perception',
       tags: ['Calibration', 'Computer Vision', 'C++', 'OpenCV', 'Python', 'Linux', 'Ground Truth', 'Kinova Gen3'],
-      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/Panoptes' }],
+      links: [{ kind: 'github', label: 'Code on GitHub', href: 'https://github.com/rushav/Panoptes' }],
       featured: false,
       media: {
         hero: 'OptiTrack Prime 13W motion-capture cameras and the PANOPTES capture pipeline',
@@ -646,7 +646,7 @@ export const site: Site = {
         'A TurtleBot3 that locks onto a person via [[YOLOv8-pose|perception]] ankle tracking and follows them through a mapped space with three-zone [[LiDAR|autonomy]] safety logic, wrapped in a translucent "pet" shell with motorized wings. __I owned the complete autonomy stack__ from perception to single-command bringup.',
       category: 'Autonomy & Navigation',
       tags: ['Autonomous Navigation', 'ROS 2', 'YOLOv8', 'LiDAR', 'SLAM', 'tf2', 'Raspberry Pi'],
-      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/ShoeHugger-TECHIN516-Final' }],
+      links: [{ kind: 'github', label: 'Code on GitHub', href: 'https://github.com/rushav/ShoeHugger-TECHIN516-Final' }],
       featured: false,
       media: {
         hero: 'ShoeHugger TurtleBot3 in its translucent pet shell with motorized wings',
@@ -716,7 +716,7 @@ export const site: Site = {
         'An enterprise knowledge platform where AI interviewer agents capture subject-matter-expert knowledge and a [[confidence-routed classifier|software]] retrieves it from per-subject [[vector stores|software]] with a closed-book guard. __I built the backend, the classifier, and the authenticated evaluation API__.',
       category: 'Software & AI',
       tags: ['LLM Agents', 'RAG', 'FastAPI', 'ChromaDB', 'Python', 'Backend'],
-      links: [{ kind: 'github', label: 'GitHub', href: 'https://github.com/rushav/T-Mobile-Thoth' }],
+      links: [{ kind: 'github', label: 'Code on GitHub', href: 'https://github.com/rushav/T-Mobile-Thoth' }],
       featured: false,
       media: {
         hero: 'Project Thoth multi-agent knowledge capture platform',
@@ -895,6 +895,16 @@ export const allTags = (): string[] => {
   for (const p of site.projects) for (const t of p.tags) seen.add(t);
   return [...seen];
 };
+
+/**
+ * The project's code link, if it has one: its first `github` link, labelled
+ * "Code on GitHub" (own repo) or "Team repo on GitHub" (team-owned) in the
+ * data above. Projects without a repo (VitreaClear) return undefined and show nothing.
+ */
+export const repoLink = (p: Project): Link | undefined => p.links.find((l) => l.kind === 'github');
+
+/** Project links with the repo first (project page LINKS row). */
+export const orderedLinks = (p: Project): Link[] => [...p.links].sort((a, b) => Number(b.kind === 'github') - Number(a.kind === 'github'));
 
 /** Results with every takeaway blank filled; unfilled takeaways (containing `___`) stay hidden. */
 export const publishedResults = (p: Project): string[] => p.results.filter((r) => !r.includes('___'));

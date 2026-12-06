@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { site, publishedResults } from '../../content/site';
+import { site, publishedResults, orderedLinks } from '../../content/site';
 import type { Project } from '../../content/site';
 import { url } from '../../lib/url';
 import Media from '../../components/Media.astro';
@@ -56,6 +56,8 @@ const gallery = project.media.gallery.map((g) => ({
 }));
 const gallerySizes = '(min-width: 901px) calc(36vw - 48px), (min-width: 641px) calc(50vw - 48px), calc(100vw - 64px)';
 
+/* The repo ("Code on GitHub ↗" / "Team repo on GitHub ↗") is always the first button. */
+const links = orderedLinks(project);
 const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'play', external: 'external' } as const;
 ---
 
@@ -69,13 +71,14 @@ const linkIcon = { github: 'github', paper: 'paper', demo: 'external', video: 'p
       <p class="project__summary muted"><RichText text={project.summary} /></p>
 
       {
-        project.links.length > 0 && (
+        links.length > 0 && (
           <ul class="project__links" aria-label="Project links" data-slug={project.slug}>
-            {project.links.map((l) => (
+            {links.map((l) => (
               <li>
                 <a class="btn btn--surface" href={l.href} target="_blank" rel="noopener">
                   <Icon name={linkIcon[l.kind]} size={14} />
                   {l.label}
+                  {l.kind === 'github' && <Icon name="arrow-up-right" size={14} />}
                 </a>
               </li>
             ))}
