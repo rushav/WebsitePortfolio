@@ -1,6 +1,7 @@
 ---
 /**
- * Categorized skills grid: 2x4 on desktop. Each cell = tinted icon tile +
+ * Optional "Core stack" row of highlighted chips, then the categorized
+ * skills grid: two columns on desktop. Each cell = tinted icon tile +
  * category name + tools. The cell background stays neutral; only the 36px
  * icon tile carries the category colour.
  */
@@ -11,9 +12,23 @@ import type { IconName } from './Icon.astro';
 
 interface Props {
   skills: SkillCategory[];
+  core?: string[];
 }
-const { skills } = Astro.props;
+const { skills, core = [] } = Astro.props;
 ---
+
+{
+  core.length > 0 && (
+    <div class="core">
+      <h3 class="core__label">Core stack</h3>
+      <ul class="chips core__chips" aria-label="Core stack">
+        {core.map((t) => (
+          <li class="chip core__chip">{t}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 {
   skills.length > 0 && (
@@ -34,6 +49,35 @@ const { skills } = Astro.props;
 }
 
 <style>
+  .core {
+    display: grid;
+    gap: 0.625rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .core__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .core__chips {
+    gap: 0.5rem;
+  }
+
+  /* Highlighted: inverted (dark on light, light on dark), larger than a tag chip. */
+  .core__chip {
+    padding: 0.375rem 0.875rem;
+    background: var(--text);
+    color: var(--bg-frame);
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+
   .skills {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

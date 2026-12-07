@@ -88,7 +88,7 @@ const contactSocials = site.socials.filter((s) => s.kind === 'linkedin' || s.kin
 
   <Section id="skills" title="Skills" empty={site.skills.length === 0}>
     <div data-reveal>
-      <SkillsGrid skills={site.skills} />
+      <SkillsGrid skills={site.skills} core={site.coreStack} />
     </div>
   </Section>
 

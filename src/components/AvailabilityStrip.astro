@@ -1,17 +1,38 @@
 ---
-/** Thin row: accent status dot + mono availability + location. First thing a recruiter sees. */
+/**
+ * Thin row: accent status dot + mono availability + location. First thing a recruiter sees.
+ * `primary` sits on the first line (first item at full strength); `secondary`
+ * wraps to its own line under it, aligned with the text after the dot.
+ */
 interface Props {
-  from: string;
-  location: string;
+  primary: string[];
+  secondary: string[];
 }
-const { from, location } = Astro.props;
+const { primary, secondary } = Astro.props;
 ---
 
 <p class="avail" data-reveal data-build="status">
   <span class="avail__dot" aria-hidden="true"></span>
-  <span class="avail__text">Available from {from}</span>
-  <span class="avail__sep" aria-hidden="true">·</span>
-  <span class="avail__loc">{location}</span>
+  {
+    primary.map((item, i) => (
+      <>
+        {i > 0 && <span class="avail__sep" aria-hidden="true">·</span>}
+        <span class={i === 0 ? 'avail__text' : 'avail__loc'}>{item}</span>
+      </>
+    ))
+  }
+  {
+    secondary.length > 0 && (
+      <span class="avail__line2">
+        {secondary.map((item, i) => (
+          <>
+            {i > 0 && <span class="avail__sep" aria-hidden="true">·</span>}
+            <span>{item}</span>
+          </>
+        ))}
+      </span>
+    )
+  }
 </p>
 
 <style>
@@ -65,5 +86,39 @@ const { from, location } = Astro.props;
 
   .avail__sep {
     color: var(--text-faint);
+  }
+
+  /* Second line: forced onto its own row, indented past the dot (8px + gap). */
+  .avail__line2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    flex-basis: 100%;
+    margin-top: -0.25rem;
+    padding-left: calc(8px + 0.625rem);
+  }
+
+  /* Narrow: one item per line, no separators (they would dangle at line ends). */
+  @media (max-width: 767px) {
+    .avail {
+      row-gap: 0.25rem;
+    }
+
+    .avail__sep {
+      display: none;
+    }
+
+    .avail__loc {
+      flex-basis: 100%;
+      padding-left: calc(8px + 0.625rem);
+    }
+
+    .avail__line2 {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      margin-top: 0;
+    }
   }
 </style>

@@ -254,11 +254,14 @@ export interface Site {
   /** Two initials for the monogram tile. */
   initials: string;
   title: string;
+  /** Short line under the title in the sidebar (muted), from the resume header. */
+  tagline: string;
   /** One-sentence intro under the name and title in the sidebar (~38ch measure). */
   intro: string;
+  /** Two lines in the availability strip: `primary` after the dot, `secondary` under it. Items are joined with " · ". */
   availability: {
-    from: string;
-    location: string;
+    primary: string[];
+    secondary: string[];
   };
   resumeHref: string;
   nav: NavItem[];
@@ -287,6 +290,8 @@ export interface Site {
   projects: Project[];
   experience: Experience[];
   education: Education[];
+  /** Highlighted chips above the skills grid; tools here are not repeated in `skills`. */
+  coreStack: string[];
   skills: SkillCategory[];
   tech: TechItem[];
   publications: Publication[];
@@ -296,11 +301,12 @@ export const site: Site = {
   name: 'Rushav Dash',
   initials: 'RD',
   title: 'Robotics & Mechatronics Engineer',
+  tagline: 'Full-stack robotics: mechanism and PCB to perception and control',
   intro:
     'I build bio-inspired robots with onboard autonomy, from the mechanisms that move them to the perception and control systems that guide them.',
   availability: {
-    from: 'March 2027',
-    location: 'Seattle, WA · Open to relocation',
+    primary: ['Available full-time from March 2027', 'Seattle, WA'],
+    secondary: ['Open to part-time now', 'Open to relocation (SF Bay Area)'],
   },
   resumeHref: '/resume.pdf',
   /* The "Rushav Dash" wordmark links home; Contact (mailto) and Resume sit beside these in the header. */
@@ -341,7 +347,7 @@ export const site: Site = {
     paragraphs: [
       {
         lead: "I'm drawn to robots that borrow from biology.",
-        body: 'My capstone, VESPR, is a quadcopter built to perch on poles, branches and rails with a bird-inspired, [[gear-driven claw|mech]], using only the sensors it carries, and the open-source __motion-capture rig I built__ to test it came out of not wanting to be stuck with Windows-only vendor software. Before that I worked on a [[bimanual|manip]] robot bartender, a fiber-optic connector insertion stack for the Intrinsic AI Challenge, and a **patent-pending** ultrasound device for eye floaters.',
+        body: 'My capstone, VESPR, is a quadcopter built to perch on poles, branches and rails with a bird-inspired, [[gear-driven claw|mech]], using only the sensors it carries, and the open-source __motion-capture rig I built__ to test it came out of not wanting to be stuck with Windows-only vendor software. Before that I worked on a [[bimanual|manip]] robot bartender, a fiber-optic connector insertion stack for the Intrinsic AI Challenge, and a non-invasive ultrasound device for eye floaters.',
       },
       {
         lead: "I've spent time in a few very different labs.",
@@ -363,11 +369,11 @@ export const site: Site = {
       context: 'Team of 4 · 2026–27 · Vision-Enabled System for Perching and Reconnaissance',
       // source: resume (VESPR bullets: poles/branches/rails, onboard-only sensing, project lead, gear-driven claw)
       // VERIFY: wildfire reconnaissance is not in the resume or the team repo
-      // VERIFY: gimbal flight and first free flight are not in the resume or the team repo (shown in the flight videos)
+      // source: resume (tethered gimbal flights and first free flight)
       description:
-        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, [[gear-driven claw|mech]] and [[onboard-only sensing|autonomy]], aimed at wildfire reconnaissance. __I lead the project and the claw’s mechanical design__, and the platform has flown on a test gimbal and completed its **first free flight**.',
+        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, [[gear-driven claw|mech]] and [[onboard-only sensing|autonomy]], aimed at wildfire reconnaissance. __I lead the project and the claw’s mechanical design__, and the platform has flown on a tethered test gimbal and completed its **first free flight**.',
       summary:
-        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, [[gear-driven claw|mech]] and [[onboard-only sensing|autonomy]], aimed at wildfire reconnaissance. __I lead the project and the claw’s mechanical design__, and the platform has flown on a test gimbal and completed its **first free flight**.',
+        'A quadcopter built to perch autonomously on poles, branches and rails using a bird-inspired, [[gear-driven claw|mech]] and [[onboard-only sensing|autonomy]], aimed at wildfire reconnaissance. __I lead the project and the claw’s mechanical design__, and the platform has flown on a tethered test gimbal and completed its **first free flight**.',
       category: 'Mechanical Design',
       secondaryCategory: 'Autonomy & Navigation',
       tags: ['Mechanical Design', 'ROS 2', 'PX4', 'State Estimation', 'Onboard Autonomy', 'Bio-Inspired', 'Raspberry Pi'],
@@ -453,20 +459,20 @@ export const site: Site = {
         // VERIFY: wildfire / WA DNR use case not found in repo or resume (kept from the previous copy)
         "Long-duration wildfire watch needs a camera that can both move and stay put: fixed cameras can't relocate and loitering drones can't stay up. VESPR's answer is to perch, which means finding and landing on a pole, branch or rail using only [[onboard sensing|autonomy]], and proving the onboard estimate is accurate against an independent measurement that never touches the flight loop.",
       approach:
-        // source: resume (gear-driven claw replacing the spring-and-ratchet concept, simpler and more predictable, keeps effort on autonomy)
+        // source: resume (gear-driven claw replaced a spring-and-ratchet concept with a simpler, more predictable mechanism)
         // VERIFY: spur gear train, two toothed curved jaws and a micro-switch on each jaw are from the brief only; not in the repo or resume
         // VERIFY: motor is from the repo system map (docs/system-map/wiring.md: N20 gearmotors on an ESP32), last updated 2026-10-19, before the gear-driven redesign; gear ratio, grip diameter and unpowered holding behaviour are not in the repo
         // source: repo docs/system-map/overview.md (Pixhawk flies; companion computer runs ROS 2 and the perch cycle; mocap measures, never steers)
         'The claw is gear-driven. It replaced an earlier spring-and-ratchet concept with a simpler, more predictable mechanism, so the team’s effort goes into autonomy rather than mechanism tuning. An N20 gearmotor, run by an [[ESP32|mech]] leg controller, drives a [[spur gear train|mech]] that closes two toothed, curved jaws around the perch, and a micro-switch on each jaw detects contact. Above it, the Pixhawk 6C running [[PX4|autonomy]] flies, the companion computer runs [[ROS 2|autonomy]] perception and the perch-cycle state machine from the [[RealSense D435i|perception]], and motion capture only grades the flight: it is never allowed to steer it.',
       // VERIFY: gimbal construction (3D-printed, rotating base), its axes / degrees of freedom, OptiTrack markers on the airframe and the pilot-flown free flight are not in the repo or resume (the flight videos show the gimbal rig and a pilot on the radio)
       testing:
-        'A 3D-printed test gimbal on a rotating base holds the drone while it flies, so [[attitude control|autonomy]] and tuning can be checked safely before free flight. [[OptiTrack|perception]] markers on the airframe let PANOPTES track it. After the gimbal tests, the drone made its **first free flight**, flown by a pilot.',
+        'A 3D-printed, tethered test gimbal on a rotating base holds the drone while it flies, so [[attitude control|autonomy]] and tuning can be checked safely before free flight. [[OptiTrack|perception]] markers on the airframe let PANOPTES track it. After the gimbal tests, the drone made its **first free flight**, flown by a pilot.',
       contribution:
         // source: resume (pitched the capstone, assembled the team, six-phase plan; platform build-up; claw in parametric CAD); repo src/perch_eval
         'Project lead: I pitched the student-led capstone, assembled the team and defined the six-phase plan. __I built up the flight platform__ and lead the mechanical design of the gear-driven perching claw in [[parametric CAD|mech]]. In the team repo __I wrote the perch_eval package__: a D435i IMU logger that timestamps every sample on the camera clock and catches counter wraps, silently dropped samples and clock jumps, plus an [[Allan-variance analysis|perception]] that produced the noise parameters for the [[state estimator|autonomy]]. __I also built PANOPTES__, the ground-truth mocap system, and own the planned vision-vs-mocap evaluator.',
       results: [
         // Replaces "Done: flight platform built", "Done: gimbal flight testing" and "Done: first free flight".
-        // source: resume (platform build-up); the gimbal and free flight are only in the flight videos
+        // source: resume (platform build-up through tethered gimbal flights and first free flight)
         // FILL: what did you change after the gimbal test, what was it meant to help the drone do, and what did you see in the first free flight that shaped the next step?
         '__I built up the flight platform__ and changed ___ after the [[gimbal tests|autonomy]] to help the robot ___ in free flight. In its **first free flight**, I observed ___, which led me to ___.',
         // Replaces "Done: gear-driven claw design finalized" (resume says the design is in progress, not finalized).
@@ -528,9 +534,9 @@ export const site: Site = {
       title: 'Drunky — Bimanual Vision-Servo Robot Bartender',
       context: 'GIX · Spring 2026 · Dual SO-101 arms',
       description:
-        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
+        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, pinning failures on approach angle and occlusion.',
       summary:
-        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, with approach angle and occlusion isolated as the dominant failure drivers.',
+        'Two 5-DoF SO-101 arms that find, grasp, and pour from miniature bottles on a shelf using a wrist-camera [[YOLO detector|perception]] and a [[visual-servo alignment loop|manip]]. Validated across a 480-trial grid at **62.7% success**, pinning failures on approach angle and occlusion.',
       category: 'Manipulation',
       tags: ['Manipulation', 'Visual Servoing', 'ROS 2', 'MoveIt 2', 'YOLO', 'RealSense'],
       links: [{ kind: 'github', label: 'Team repo on GitHub', href: 'https://github.com/tonyechen/drunky_ros#project-evolution--from-a-learned-policy-to-a-vision-servo-pipeline' }],
@@ -552,7 +558,7 @@ export const site: Site = {
         '__Owned orchestration, the YOLO detector, and the visual-servo alignment loop__; designed and ran the **480-trial validation grid**.',
       results: [
         // source: description, stats and the repo's "Project evolution: from a learned policy to a vision-servo pipeline"
-        'I changed grasping from a learned policy to a wrist-camera [[YOLO|perception]] + [[visual-servo|manip]] pipeline to help the robot find and grasp bottles with no fixed positions. In a **480-trial** grid, I observed **62.7% overall success**, **71.7%** on the top shelf vs **53.8%** on the bottom, which led me to __identify approach angle and occlusion__ as the main failure drivers.',
+        'I changed grasping from a learned policy to a wrist-camera [[YOLO|perception]] + [[visual-servo|manip]] pipeline to help the robot find and grasp bottles with no fixed positions. In a **480-trial** grid, I observed **62.7% overall success**, **71.7%** on the top shelf vs **53.8%** on the bottom, which led me to __pin failures on approach angle and occlusion__.',
       ],
       stats: [
         { value: '62.7%', label: ['grasp-and-pour', 'success'] },
@@ -671,9 +677,9 @@ export const site: Site = {
     {
       slug: 'vitreaclear',
       sponsors: [UW],
-      eyebrow: 'B.S. Capstone · Patent pending',
+      eyebrow: 'B.S. Capstone · Team of 4',
       title: 'VitreaClear — Non-Invasive Ultrasound for Eye Floaters',
-      context: 'UW Mechanical Engineering · 2025 · Project lead, team of 4',
+      context: 'UW Mechanical Engineering · 2025 · Hollomon Health Innovation Challenge finalist',
       description:
         'A therapeutic ultrasound system that displaces vitreous floaters without surgery. __I led transducer system design__ and [[closed-loop acoustic power control|manip]], characterizing beam profiles through iterative water-bath testing to keep the therapeutic zone inside the vitreous chamber.',
       summary:
@@ -699,8 +705,6 @@ export const site: Site = {
       results: [
         // FILL: what did the water-bath beam profiles show (focal spot size or position, spill outside the vitreous?), and what did you change in the transducer geometry or power control as a result?
         'I changed the [[transducer focal geometry|mech]] to help the device keep its therapeutic zone inside the vitreous chamber. In water-bath testing, I observed ___, which led me to ___.',
-        '**Patent pending**.',
-        'Externally funded.',
         'Hollomon Health Innovation Challenge **finalist**.',
       ],
     },
@@ -745,9 +749,9 @@ export const site: Site = {
       start: 'Jun 2026',
       end: 'Sep 2026',
       bullets: [
-        'Designed tactile overlays for a **100-unit production run** of a haptic sports device: [[material selection|mech]], surface features and per-sport logo treatment, iterated against feel and durability.',
+        'Helped deliver a **100-unit B2B production run** of a haptic sports device by designing its tactile overlays ([[material selection|mech]], surface features, per-sport logo treatment), iterated against feel and durability.',
         'Built a [[vibration test bench|mech]] that produces 3D heat maps of vibration propagation through production hardware; authored [[PCB|mech]] packaging procedures and device-validation documentation.',
-        'Assembled production units including **128-motor array** soldering; refurbished **8 retired devices** into a demo fleet and wrote battery and charger spec sheets with a supplier partner.',
+        'Assembled production units including **128-motor array** soldering; refurbished **8 retired devices** into a demo fleet; wrote battery/charger spec sheets with a supplier.',
       ],
       tags: ['Haptics', 'Vibration testing', 'DFM', 'Production assembly', 'Documentation'],
     },
@@ -759,7 +763,7 @@ export const site: Site = {
       start: 'Dec 2025',
       end: 'Present',
       bullets: [
-        'Beta-tested the full robotics lab curriculum ([[SLAM|autonomy]], LiDAR obstacle avoidance, [[YOLO|perception]] detection, sensor fusion, waypoint navigation) on hardware for **70+ graduate students**, surfacing integration failures and documentation gaps before the cohort ran.',
+        'Beta-tested the full robotics lab curriculum ([[SLAM|autonomy]], LiDAR obstacle avoidance, [[YOLO|perception]] detection, sensor fusion, waypoint navigation) on hardware ahead of **70+ graduate students**, surfacing integration failures and documentation gaps before the cohort ran.',
         'Designed custom [[tooling and fixtures|mech]] that improved part consistency; support students on FDM/SLA printing, PCB cutting and [[DFM|mech]].',
       ],
       tags: ['ROS 2', 'SLAM', 'LiDAR', 'YOLO', 'FDM/SLA printing', 'Fixturing'],
@@ -809,56 +813,38 @@ export const site: Site = {
     },
   ],
 
-  /* Eight cells, 2x4. Tools are the resume's skill list regrouped under these headings. */
+  /* The resume's TECHNICAL SKILLS block: Core stack as highlighted chips, then its five groups. */
+  coreStack: ['ROS 2', 'Python', 'PyTorch', 'SolidWorks', 'Docker', 'Linux', 'OpenCV', 'PX4'],
   skills: [
     {
-      name: 'Robot Middleware',
+      name: 'Robotics & Autonomy',
       category: 'Autonomy & Navigation',
       icon: 'nodes',
-      tools: 'ROS 2 (Humble, Jazzy, Kilted), PX4, tf2, MoveIt 2, slam_toolbox, LiDAR, sensor fusion, waypoint navigation',
+      tools: 'SLAM (slam_toolbox), MoveIt 2, Gazebo, tf2, Sensor Fusion, Visual Servoing, Impedance Control, PID, LiDAR',
     },
     {
-      name: 'Perception & Learning',
+      name: 'ML & Perception',
       category: 'Perception',
       icon: 'eye',
-      tools:
-        'PyTorch, CNNs (ResNet-18), Transformers (ACT), imitation learning (LeRobot), YOLOv8/v11, OpenCV, camera calibration, signal processing',
+      tools: 'CNNs (ResNet-18), ACT, Imitation Learning (LeRobot), YOLOv8/v11, Camera Calibration, Signal Processing',
     },
     {
-      name: 'Embedded Hardware',
-      category: 'Mechanical Design',
-      icon: 'chip',
-      tools: 'Arduino, Raspberry Pi, ESP32-C3, Dynamixel, PCB design, soldering, DAQ, signal conditioning',
-    },
-    {
-      name: 'CAD & 3D Assets',
+      name: 'Mechanical & Fab',
       category: 'Mechanical Design',
       icon: 'cube',
-      tools: 'SolidWorks, Onshape, CadQuery, GD&T, tolerance analysis, DFM, mechanism design',
+      tools: 'CadQuery, GD&T, Thermal & Structural FEA, Tolerance Analysis, DFM, Mechanism Design, FDM/SLA, Silicone Molding',
     },
     {
-      name: 'Simulation & Scientific',
-      category: 'Software & AI',
-      icon: 'wave',
-      tools: 'Gazebo, thermal & structural FEA, MATLAB, LabVIEW, Python (NumPy, SciPy)',
+      name: 'Electronics & Test',
+      category: 'Manipulation',
+      icon: 'chip',
+      tools: 'PCB Design, Soldering, Arduino, Raspberry Pi, ESP32-C3, Dynamixel, DAQ, LabVIEW, Test Benches',
     },
     {
-      name: 'Systems & GPU',
+      name: 'Also',
       category: 'Software & AI',
       icon: 'terminal',
-      tools: 'Linux, Docker, systemd, Bash, Git, FastAPI, C++, NVIDIA Jetson',
-    },
-    {
-      name: 'Fabrication & Prototyping',
-      category: 'Mechanical Design',
-      icon: 'wrench',
-      tools: 'FDM/SLA printing, silicone molding, laser cutting, design for 5-axis CNC, fixturing, force/vibration/thermal test benches',
-    },
-    {
-      name: 'Controls & Actuation',
-      category: 'Manipulation',
-      icon: 'sliders',
-      tools: 'PID, impedance control, visual servoing, closed-loop power control, servo and gearmotor actuation',
+      tools: 'C++ (working), MATLAB, Bash, Git, systemd, FastAPI',
     },
   ],
 

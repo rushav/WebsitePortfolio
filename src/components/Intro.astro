@@ -19,7 +19,7 @@ const { photo, intro } = site.about;
 
 <section class="intro" aria-label="Introduction">
   <div class="intro__text">
-    <AvailabilityStrip from={site.availability.from} location={site.availability.location} />
+    <AvailabilityStrip primary={site.availability.primary} secondary={site.availability.secondary} />
     <p class="intro__lede" data-reveal data-build="text">
       <strong class="intro__lead"><RichText text={intro.lead} /></strong>{' '}
       <span class="muted"><RichText text={intro.body} /></span>
